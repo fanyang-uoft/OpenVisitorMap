@@ -1,3 +1,4 @@
+import { homepageOrigin } from './config.js';
 import { viewerZone } from './time-zones.js';
 import { handle, registry } from './requests.js';
 import { ownerExpiry, authAction, loginPrompt } from './access.js';
@@ -87,6 +88,43 @@ async function privatePage(request, url, env, admin) {
   });
 }
 
+// Only this document can be framed by the configured homepage. Credentials,
+// API calls and the private report stay on the Worker's own origin.
+function reportURL(env) {
+  if (!/^\/(?:[a-zA-Z0-9_-]+\/)+$/.test(env.REPORT_PATH || '')) return null;
+  return new URL(env.REPORT_PATH, homepageOrigin(env.HOMEPAGE_ORIGIN));
+}
+
+async function portalPage(request, url, env, admin) {
+  const target = reportURL(env);
+  if (!target || target.origin === url.origin) return missing();
+  if (url.pathname === '/api/portal') {
+    if (request.method !== 'GET') return new Response(null, { status: 405, headers: privateHeaders });
+    const page = await env.ASSETS.fetch(new Request(new URL('/', url)));
+    if (page.status !== 200) return missing();
+    const headers = new Headers(privateHeaders);
+    headers.delete('X-Frame-Options');
+    headers.set('Content-Type', 'text/html; charset=utf-8');
+    headers.set(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors " +
+        target.origin,
+    );
+    return new Response(page.body, { headers });
+  }
+  // The embedded report, not its parent, requests owner data and scripts.
+  if (!url.pathname.startsWith('/api/portal/owner/')) return missing();
+  if (request.headers.get('Sec-Fetch-Site') !== 'same-origin')
+    return new Response(null, { status: 403, headers: privateHeaders });
+  url.pathname = url.pathname.replace('/api/portal/owner/', '/api/owner/');
+  if (
+    url.pathname.startsWith('/api/owner/sites/') &&
+    !url.pathname.startsWith('/api/owner/sites/homepage/')
+  )
+    return missing();
+  return privatePage(request, url, { ...env, portal: true }, admin);
+}
+
 async function publicAPI(request, url, env) {
   const path = url.pathname;
   const sites = reportingSites(url.origin, env.HOMEPAGE_ORIGIN);
@@ -127,6 +165,8 @@ export function createStage(admin) {
     async fetch(request, env) {
       const url = new URL(request.url);
       try {
+        if (url.pathname === '/api/portal' || url.pathname.startsWith('/api/portal/'))
+          return await portalPage(request, url, env, admin);
         if (
           url.pathname === '/admin' ||
           url.pathname === '/admin/' ||

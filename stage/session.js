@@ -1,9 +1,10 @@
+import { inPortal, ownerPath } from './owner-path.js';
 import { passwordCredential } from '../src/password.js';
 
 // Keep navigation on the map origin and carry over only the map's public options.
 export function mapURL(href) {
   const current = new URL(href);
-  const target = new URL('/', current.origin);
+  const target = new URL(inPortal(current.pathname) ? current.pathname : '/', current.origin);
   const site = current.searchParams.get('site');
   const period = current.searchParams.get('days');
   if (site && /^[a-z0-9][a-z0-9-]{0,47}$/.test(site)) target.searchParams.set('site', site);
@@ -13,7 +14,7 @@ export function mapURL(href) {
 
 export async function sessionLifetime(request = fetch, onSetup) {
   try {
-    const response = await request('/api/owner/session', {
+    const response = await request(ownerPath('session'), {
       credentials: 'same-origin',
       cache: 'no-store',
       redirect: 'manual',
@@ -46,7 +47,7 @@ export function endSession() {
 
 const options = { credentials: 'same-origin', cache: 'no-store', redirect: 'error' };
 function submit(action, body) {
-  return fetch('/api/owner/' + action, {
+  return fetch(ownerPath(action), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -85,7 +86,7 @@ function prepareLogin(button) {
     login.disabled = close.disabled = password.readOnly = true;
     login.textContent = 'Signing in…';
     try {
-      const config = await fetch('/api/owner/password', {
+      const config = await fetch(ownerPath('password'), {
         ...options,
         signal: AbortSignal.timeout(8000),
       });
@@ -102,10 +103,20 @@ function prepareLogin(button) {
       if (response.status === 401) return message('Incorrect password.');
       if (response.status === 429) return message('Too many attempts. Try again in a minute.');
       if (response.status !== 204) throw new Error('Login failed');
-      if (!(await sessionLifetime()))
-        return message('Session unavailable. Check cookies and try again.');
+      if (!(await sessionLifetime())) {
+        if (!inPortal()) return message('Session unavailable. Check cookies and try again.');
+        message('This browser blocked the embedded session. ');
+        const link = document.createElement('a');
+        link.href = '/#login';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open login in a new tab';
+        error.append(link);
+        return;
+      }
       dialog.close();
-      const showEmbed = method === 'password' && response.headers.get('X-OVM-Setup') === 'embed';
+      const showEmbed =
+        !inPortal() && method === 'password' && response.headers.get('X-OVM-Setup') === 'embed';
       location.replace(showEmbed ? '/setup#embed' : mapURL(location.href).href);
     } catch {
       message('Unable to sign in. Please try again.');
@@ -124,7 +135,11 @@ function prepareLogin(button) {
 
 export async function openDashboard() {
   const button = document.getElementById('access');
-  if (!button || window.self !== window.top) return false;
+  if (!button || (window.self !== window.top && !inPortal())) return false;
+  if (inPortal() && window.self === window.top) {
+    location.replace('/');
+    return true;
+  }
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) location.reload();
   });
@@ -155,7 +170,7 @@ export async function openDashboard() {
     document.querySelector('main').hidden = true;
     channel?.close();
   });
-  if (__SHOW_SETTINGS__) {
+  if (__SHOW_SETTINGS__ && !inPortal()) {
     const embed = document.createElement('a');
     embed.href = '/setup';
     embed.textContent = 'Settings';
@@ -177,7 +192,7 @@ export async function openDashboard() {
       button.disabled = false;
     }
   };
-  const modulePath = '/api/owner/visit.js?v=29';
+  const modulePath = ownerPath('visit.js?v=30');
   try {
     await import(modulePath);
   } catch {

@@ -17,6 +17,10 @@ On new installations, full IPs and per-visit coordinates are retained for the la
 - The first request saves the configured website and email. To change your password, replace `ADMIN_PASSWORD` in Actions secrets and rerun **Deploy map**. This invalidates existing sessions. Sessions last up to 30 days. Email recovery is unavailable.
 - Back up D1 before upgrading. An older installation may have a different IP retention policy. Keep its original binding and check pending migrations before applying them.
 
+## Optional dashboard on your website
+
+To display the dashboard at a path such as `/visitors/`, set the Worker variable `REPORT_PATH` to that path and serve an iframe pointing to `https://YOUR-WORKER/api/portal` there. The Worker permits framing only on the configured website origin. Choose an origin where you trust all the pages. The dashboard handles login inside the frame and never sends visit details to the parent page. Its 30-day session is independent of the standalone dashboard. If the browser blocks embedded sessions, use the standalone login.
+
 ## Local development
 
 Use Node.js 22.19 or later. Run `npm ci`, `npm run check` and `npm run smoke`. To preview, copy `.dev.vars.example` to `.dev.vars`, enter test values and run `npm run dev`. The preview uses local D1. Keep credentials out of Git.

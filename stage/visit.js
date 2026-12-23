@@ -5,6 +5,7 @@ import { renderOverview } from './overview.js';
 import { autoRefresh, fullDate, updatedLabel } from './refresh.js';
 import { number, el, placeName, countryName, relativeTime } from '../web/map.js';
 import details from './admin.html';
+import { ownerPath } from './owner-path.js';
 import { endSession } from './session.js';
 import { visitCenter, createVisitMap } from './visit-map.js';
 
@@ -282,7 +283,7 @@ function queryString() {
 }
 
 async function read(path) {
-  const r = await fetch('/api/owner/sites/' + encodeURIComponent(site) + '/' + path, {
+  const r = await fetch(ownerPath('sites/' + encodeURIComponent(site) + '/' + path), {
     cache: 'no-store',
     credentials: 'same-origin',
     redirect: 'manual',

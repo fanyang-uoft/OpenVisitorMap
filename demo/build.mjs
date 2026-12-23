@@ -1,13 +1,21 @@
 import { build } from 'esbuild';
 import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { homepageOrigin } from '../src/config.js';
 
 // Only static display assets go to Pages. Do not publish app-dist, Worker
 // bindings, the production session module, setup, or the embed widget.
 const root = '.wrangler/ovm/pages/';
 const out = root + 'demo/';
 await mkdir(out, { recursive: true });
-await copyFile('demo/redirect.html', root + 'index.html');
+// A local build or fork has no connection to the maintainer's report.
+const worker = process.env.OVM_PORTAL_ORIGIN;
+if (worker) {
+  const shell = await readFile('demo/portal.html', 'utf8');
+  await writeFile(root + 'index.html', shell.replaceAll('{{WORKER_ORIGIN}}', homepageOrigin(worker)));
+} else {
+  await copyFile('demo/redirect.html', root + 'index.html');
+}
 for (const file of [
   'mark.svg',
   'credits.txt',
@@ -30,7 +38,7 @@ const html = (await source('stage/index.html'))
     /<link rel="stylesheet"[\s\S]*?<\/script>/,
     `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'" />
     <link rel="stylesheet" href="./demo.css?v=4" />
-    <script defer src="./demo.js?v=5"></script>`,
+    <script defer src="./demo.js?v=6"></script>`,
   )
   .replace('<h1>Visitor Map</h1>', '<h1>Visitor Map <span>Demo</span></h1>')
   .replace(/<button\s+id="refresh"[\s\S]*?<\/button>/, '<button id="refresh" hidden></button>')
@@ -63,10 +71,6 @@ await build({
       setup(b) {
         b.onResolve({ filter: /^\.\/session\.js$/ }, () => ({
           path: resolve('demo/controls.js'),
-        }));
-        // The Worker serves Leaflet at the origin root. Pages serves it beside demo.js.
-        b.onLoad({ filter: /[\\/]stage[\\/]visit-map\.js$/ }, async ({ path }) => ({
-          contents: (await source(path)).replaceAll("'/leaflet.", "'./leaflet."),
         }));
       },
     },

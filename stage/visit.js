@@ -5,7 +5,7 @@ import { renderOverview } from './overview.js';
 import { autoRefresh, fullDate, updatedLabel } from './refresh.js';
 import { number, el, placeName, countryName, relativeTime } from '../web/map.js';
 import details from './admin.html';
-import { ownerPath } from './owner-path.js';
+import { ownerPath, reportAsset } from './owner-path.js';
 import { endSession } from './session.js';
 import { visitCenter, createVisitMap } from './visit-map.js';
 
@@ -49,7 +49,7 @@ function flag(code) {
   const img = el('img', 'emblem');
   img.alt = '';
   img.onerror = () => img.replaceWith(el('span', 'emblem'));
-  img.src = './flags/' + code.toLowerCase() + '.svg';
+  img.src = reportAsset('flags/' + code.toLowerCase() + '.svg');
   return img;
 }
 

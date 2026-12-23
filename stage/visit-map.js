@@ -1,3 +1,5 @@
+import { reportAsset } from './owner-path.js';
+
 export function visitCenter(point) {
   if (!Array.isArray(point)) return null;
   const [lon, lat] = point;
@@ -11,7 +13,7 @@ function loadStyles() {
   return (styles ??= new Promise((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/leaflet.css?v=1';
+    link.href = reportAsset('leaflet.css?v=1');
     link.onload = resolve;
     link.onerror = () => {
       link.remove();
@@ -50,7 +52,7 @@ export function createVisitMap(dialog) {
     current = request;
     const active = () => dialog.open && current === request;
     try {
-      const modulePath = '/leaflet.js?v=1';
+      const modulePath = reportAsset('leaflet.js?v=1');
       const [L] = await Promise.all([import(modulePath), loadStyles()]);
       if (!active()) return;
       // Closing the dialog can remove the map during a zoom transition.

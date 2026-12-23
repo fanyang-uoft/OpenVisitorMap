@@ -17,7 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: npm ci && npm run demo && npm test
+      - run: |
+          test -n "$OVM_PORTAL_ORIGIN"
+          npm ci
+          npm run demo
+          npm test
+        env:
+          OVM_PORTAL_ORIGIN: ${{ vars.OVM_PORTAL_ORIGIN }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .wrangler/ovm/pages

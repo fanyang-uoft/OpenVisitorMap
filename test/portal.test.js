@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { database } from '../test-support/database.js';
 import { identity, origin } from '../test-support/access.js';
 import { createStage } from '../src/stage.js';
-import { ownerPath, inPortal } from '../stage/owner-path.js';
+import { ownerPath, inPortal, reportAsset } from '../stage/owner-path.js';
 import { mapURL } from '../stage/session.js';
 
 const homepage = 'https://research.example.edu';
@@ -14,7 +14,7 @@ function fixture(t) {
   const env = {
     DB,
     HOMEPAGE_ORIGIN: homepage,
-    REPORT_PATH: '/visitors/',
+    REPORT_PATH: '/OpenVisitorMap/',
     ASSETS: {
       async fetch(r) {
         assert.equal(r.url, origin + '/');
@@ -106,10 +106,26 @@ test('the all-time widget uses only the configured homepage path', async (t) => 
     assert.equal(response.status, 200);
     return response.json();
   };
-  assert.equal((await summary()).reportURL, homepage + '/visitors/');
+  assert.equal((await summary()).reportURL, homepage + '/OpenVisitorMap/');
   assert.equal((await summary('7')).reportURL, undefined);
   env.REPORT_PATH = '//untrusted.example/';
   assert.equal((await summary()).reportURL, undefined);
   delete env.REPORT_PATH;
   assert.equal((await summary()).reportURL, undefined);
+});
+
+test('flags and map assets resolve outside /api/ and inside the demo directory', () => {
+  const demo = homepage + '/OpenVisitorMap/demo/';
+  for (const file of [
+    'flags/ca.svg',
+    'flags/us.svg',
+    'flags/be.svg',
+    'leaflet.css?v=1',
+    'leaflet.js?v=1',
+  ]) {
+    for (const path of ['/', '/?days=7', '/api/portal', '/api/portal?days=30']) {
+      assert.equal(reportAsset(file, origin + path), origin + '/' + file);
+    }
+    assert.equal(reportAsset(file, demo + '?view=admin&days=7'), demo + file);
+  }
 });

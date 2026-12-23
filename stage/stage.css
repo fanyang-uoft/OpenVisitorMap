@@ -868,6 +868,10 @@ html:has(#visit-location[open]) {
 #message:empty {
   display: none;
 }
+.map-credit {
+  flex: 1;
+  container-type: inline-size;
+}
 .map-credit,
 .map-credit a {
   display: flex;
@@ -882,15 +886,26 @@ html:has(#visit-location[open]) {
   text-underline-offset: 2px;
 }
 .report-page footer {
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+  gap: 8px;
   border-top: 1px solid var(--soft);
   padding: 19px 0 25px;
-  justify-content: center;
+  justify-content: space-between;
   color: #697586;
   margin-top: 38px;
   font-size: 11px;
+}
+#updated {
+  text-align: right;
+}
+@media (max-width: 410px) {
+  .report-page footer {
+    font-size: 10px;
+  }
+}
+@container (max-width: 15.6em) {
+  .map-credit a span {
+    display: none;
+  }
 }
 .public-page .overview {
   justify-content: flex-start;

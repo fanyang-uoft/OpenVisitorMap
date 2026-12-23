@@ -82,7 +82,7 @@ test('first request leaves an unrelated nonempty database untouched', async (t) 
   assert.equal(db.prepare('SELECT value FROM existing').get().value, 'keep');
 });
 
-test('the README documents the fork workflow and links both previews', () => {
+test('the README links the live demo and embeds both previews before the fork instructions', () => {
   const guide = readFileSync('README.md', 'utf8');
   for (const value of [
     'OpenVisitorMap/fork',
@@ -93,8 +93,11 @@ test('the README documents the fork workflow and links both previews', () => {
     'Deploy map',
   ])
     assert.ok(guide.includes(value));
-  for (const file of ['docs/map.png', 'docs/dashboard.png']) {
-    assert.ok(guide.includes('(' + file + ')'));
+  const intro = guide.split('## Deploy your own')[0];
+  assert.ok(intro.includes('(https://fanyang-uoft.github.io/OpenVisitorMap/)'));
+  const previews = [...intro.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(previews, ['docs/demo-public.png', 'docs/demo-admin.png']);
+  for (const file of previews) {
     assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG');
   }
 });

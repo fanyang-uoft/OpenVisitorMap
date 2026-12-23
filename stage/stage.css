@@ -86,13 +86,11 @@ h2 {
 .totals {
   font-size: 13px;
   color: var(--muted);
-}
-.owner-totals {
   width: 100%;
   justify-content: space-between;
 }
 @media (min-width: 901px) {
-  .owner-totals > span:first-child span {
+  .totals > span:first-child span {
     text-transform: lowercase;
   }
 }
@@ -907,18 +905,6 @@ html:has(#visit-location[open]) {
     display: none;
   }
 }
-.public-page .overview {
-  justify-content: flex-start;
-}
-.public-page .totals {
-  display: block;
-  width: auto;
-}
-.public-page .totals > span:first-child {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 6px;
-}
 .public-page .trend {
   margin-bottom: 0;
 }
@@ -1030,20 +1016,18 @@ html:has(#visit-location[open]) {
 @media (max-width: 900px) {
   .totals {
     font-size: 12px;
-  }
-  .owner-totals {
     display: grid;
     grid-template-columns: repeat(6, auto);
     gap: 10px 4px;
   }
-  .owner-totals > span {
+  .totals > span {
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: 1px;
     line-height: 1.5;
     white-space: nowrap;
   }
-  .owner-totals > span:first-child {
+  .totals > span:first-child {
     flex-direction: column;
   }
   .totals > span b,
@@ -1059,10 +1043,10 @@ html:has(#visit-location[open]) {
   }
 }
 @media (max-width: 575px) {
-  .owner-totals {
+  .totals {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .owner-totals > span:nth-child(4) {
+  .totals > span:nth-child(4) {
     border-left: none;
     padding-left: 0;
   }

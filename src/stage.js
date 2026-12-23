@@ -111,9 +111,7 @@ async function publicAPI(request, url, env) {
   const timeZone = viewerZone(params, env.REPORT_TIME_ZONE);
   if (!timeZone) return json({ error: 'Invalid time zone' }, 400);
   if (match[2] === 'overview' || days !== 'all') {
-    const data = await overview(env.DB, site, days, Date.now(), timeZone);
-    if (match[2] === 'overview') return json(data);
-    return json({ site: data.site, total: data.total, locations: data.locations });
+    return json(await overview(env.DB, site, days, Date.now(), timeZone, match[2] === 'overview'));
   }
   // The all-time embed needs no time boundaries. Keep its cheap aggregate query.
   const summary = await report(env.DB, { ...site, events: false }, Date.now(), days);

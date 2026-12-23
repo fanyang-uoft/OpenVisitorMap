@@ -1,8 +1,9 @@
 import { localZone } from '../src/time-zones.js';
 import { createTrend } from './trend.js';
 import { sourceKey, sourceLabel } from '../src/sources.js';
-import { setReportZone, autoRefresh, fullDate, updatedLabel } from './refresh.js';
-import { drawMap, number, el, placeName, countryName, relativeTime } from '../web/map.js';
+import { renderOverview } from './overview.js';
+import { autoRefresh, fullDate, updatedLabel } from './refresh.js';
+import { number, el, placeName, countryName, relativeTime } from '../web/map.js';
 import details from './admin.html';
 import { endSession } from './session.js';
 import { visitCenter, createVisitMap } from './visit-map.js';
@@ -12,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 // static markup, never visit data. Both modes use the same masthead and chart.
 const sections = document.createElement('template');
 sections.innerHTML = details;
-document.querySelector('.atlas').replaceWith(sections.content.querySelector('.atlas'));
+$('map').setAttribute('aria-label', 'Double-click to zoom in. Select a pin to filter visits.');
 document.querySelector('.trend').after(sections.content.querySelector('.columns'));
 document.body.classList.remove('public-page');
 const locationDialog = $('visit-location');
@@ -350,22 +351,8 @@ function render(report, feed, keepScroll) {
   // A filter can shorten either ranking above the feed.
   const anchor = rankings.getBoundingClientRect().bottom <= 0 ? $('recent-title') : rankings;
   const before = anchor.getBoundingClientRect().top;
-  const viewport = map?.viewport();
   data = report;
-  setReportZone(data.timeZone);
-  $('site').textContent = data.site.name;
-  document.title = 'Visitor Map · ' + data.site.name;
-  $('total').textContent = number(data.lifetime);
-  for (const [id, n] of Object.entries(data.totals)) $(id).textContent = number(n);
-  $('report').hidden = false;
-  map?.destroy();
-  map = drawMap($('map'), data.locations, {
-    onSelect: selectPlace,
-    interactive: true,
-    viewport,
-    emptyMessage: data.total ? 'No city-level locations available.' : '',
-  });
-  drawTrend(data.trend, drill);
+  map = renderOverview(data, map, drawTrend, drill, selectPlace);
   drawCountries(keepScroll);
   drawSources(keepScroll);
   renderFeed(feed);

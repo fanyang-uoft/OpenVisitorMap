@@ -898,19 +898,6 @@ dialog textarea {
     transition: fill 0.14s;
   }
 }
-.pin.latest .core {
-  fill: #e62840;
-  stroke: white;
-  stroke-width: 2;
-}
-.pin.latest .halo {
-  fill: #ef394b;
-  opacity: 0.24;
-}
-.pin.latest:hover .core {
-  fill: #bc1633;
-}
-
 .open-report {
   position: absolute;
   inset: 0;
@@ -932,20 +919,6 @@ dialog textarea {
 .embedded .zoom button + button {
   border-left: 0;
   border-top: 1px solid var(--line);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pin.latest .halo {
-    animation: breathe 3.2s ease-in-out infinite;
-  }
-}
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.15;
-  }
-  50% {
-    opacity: 0.43;
-  }
 }
 .pin.highlight .halo {
   animation: none;

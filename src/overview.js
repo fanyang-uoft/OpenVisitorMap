@@ -1,16 +1,18 @@
-import { daysEndingAt, summarize } from './analytics.js';
 import { windows } from './calendar.js';
+import { summarizeDashboard } from './dashboard.js';
 
-// Keep the public projection independent of the private feed. Only the selected
-// period changes the map. The chart never exposes an hour/location breakdown.
-export async function overview(db, site, period, now = Date.now(), timeZone) {
+// Query only anonymous counts. No referrers, owner records or last-seen timestamps.
+export async function overview(db, site, period, now = Date.now(), timeZone, counters = true) {
+  const range = windows(now, period, undefined, timeZone);
   const {
     start,
     end,
     since,
     until,
-    calendar: { trend, bucket, step },
-  } = windows(now, period, undefined, timeZone);
+    scan,
+    scanSince,
+    calendar: { step },
+  } = range;
   const queries = [
     db
       .prepare(
@@ -18,45 +20,41 @@ export async function overview(db, site, period, now = Date.now(), timeZone) {
       FROM visit_events WHERE site_id = ? AND occurred_at >= ? AND occurred_at < ?
       GROUP BY hour, location`,
       )
-      .bind(site.id, since, until),
+      .bind(site.id, counters ? scanSince : since, until),
     db
       .prepare(
         `SELECT day, location, views - detailed_views AS views
       FROM daily_views WHERE site_id = ? AND day BETWEEN ? AND ? AND views > detailed_views`,
       )
-      .bind(site.id, start, end),
+      .bind(site.id, counters ? scan : start, end),
   ];
-  const [events, legacy] = await db.batch(queries);
-  const hours = new Map(),
-    days = new Map(),
-    places = new Map(),
-    dates = new Map();
-  let first = start || end;
-  const add = (map, key, n) => map.set(key, (map.get(key) || 0) + n);
-  function include(day, location, n) {
-    if (day < first) first = day;
-    add(days, day, n);
-    add(places, location, n);
+  if (counters && start) {
+    queries.push(
+      db
+        .prepare('SELECT COALESCE(SUM(views), 0) AS views FROM daily_views WHERE site_id = ?')
+        .bind(site.id),
+    );
   }
-  for (const { hour, location, views } of events.results) {
-    if (!dates.has(hour)) dates.set(hour, bucket(hour));
-    const slot = dates.get(hour);
-    if (slot.day === end) add(hours, slot.hour * 3600000, views);
-    include(slot.day, location, views);
-  }
-  for (const { day, location, views } of legacy.results) include(day, location, views);
-  const length = 1 + Math.round((Date.parse(end) - Date.parse(first)) / 86400000);
-  const { total, daily, locations } = summarize(
-    daysEndingAt(Date.parse(end), length),
-    [...days].map(([day, views]) => ({ day, views })),
-    [...places].map(([location, views]) => ({ location, views })).sort((a, b) => b.views - a.views),
-  );
+  const [events, legacy, all] = await db.batch(queries);
+  const stats = summarizeDashboard(now, range, events.results, legacy.results);
+  if (!counters)
+    return {
+      site: { id: site.id, name: site.name },
+      total: stats.total,
+      locations: publicPins(stats.locations),
+    };
+  return publicOverview(site, timeZone, stats, all?.results[0].views ?? stats.total);
+}
+
+export function publicOverview(site, timeZone, { total, totals, locations, trend }, lifetime) {
   return {
     ...(timeZone && { timeZone }),
     site: { id: site.id, name: site.name },
     total,
+    lifetime,
+    totals,
     locations: publicPins(locations),
-    trend: { ...trend(daily, hours, now, period), start: first, end, today: end },
+    trend,
   };
 }
 

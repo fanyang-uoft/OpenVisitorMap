@@ -6,7 +6,7 @@ import { identity } from '../test-support/access.js';
 import { createStage } from '../src/stage.js';
 import { countView, visitFilter } from '../src/analytics.js';
 import { windows, midnight, shift } from '../src/calendar.js';
-import { overview } from '../src/overview.js';
+import { overview, publicPins } from '../src/overview.js';
 import { dashboard } from '../src/dashboard.js';
 
 const origin = 'https://map.example.org';
@@ -48,7 +48,7 @@ test('public routes offer only chart totals and map pins, even for visits with c
       Object.keys(data).sort(),
       path === 'summary'
         ? ['locations', 'site', 'total']
-        : ['locations', 'site', 'timeZone', 'total', 'trend'],
+        : ['lifetime', 'locations', 'site', 'timeZone', 'total', 'totals', 'trend'],
     );
     assert.deepEqual(Object.keys(data.locations[0]).sort(), [
       'city',
@@ -166,6 +166,11 @@ test('public periods match Toronto report boundaries, including old totals and d
     const actual = await overview(DB, site, days, now);
     const admin = await dashboard(DB, site.id, now, windows(now, days), { source: null });
     assert.equal(actual.total, admin.total);
+    const embed = await overview(DB, site, days, now, undefined, false);
+    assert.deepEqual([embed.total, embed.locations], [actual.total, actual.locations]);
+    assert.deepEqual(actual.locations, publicPins(admin.locations));
+    assert.equal(actual.lifetime, 9);
+    assert.deepEqual(actual.totals, admin.totals);
     assert.deepEqual(actual.trend, admin.trend);
     assert.equal(
       actual.total,

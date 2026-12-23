@@ -1,7 +1,7 @@
 import { localZone } from '../src/time-zones.js';
 import { createTrend } from './trend.js';
-import { setReportZone, autoRefresh, updatedLabel } from './refresh.js';
-import { drawMap, number } from '../web/map.js';
+import { autoRefresh, updatedLabel } from './refresh.js';
+import { renderOverview } from './overview.js';
 import { openDashboard } from './session.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,21 +30,8 @@ async function update(auto = false) {
     const query = new URLSearchParams({ days: period, tz: localZone() });
     const data = await read('/api/sites/' + encodeURIComponent(site) + '/overview?' + query);
     if (current !== pending) return;
-    setReportZone(data.timeZone);
-    $('site').textContent = data.site.name;
-    document.title = 'Visitor Map · ' + data.site.name;
-    $('total').textContent = number(data.total);
-    $('unit').textContent = data.total === 1 ? 'view' : 'views';
     $('progress').hidden = true;
-    $('report').hidden = false;
-    const viewport = map?.viewport();
-    map?.destroy();
-    map = drawMap($('map'), data.locations, {
-      interactive: true,
-      viewport,
-      emptyMessage: data.total ? 'No city-level locations available.' : 'No visits yet.',
-    });
-    drawTrend(data.trend, []);
+    map = renderOverview(data, map, drawTrend);
     $('updated').textContent = updatedLabel();
     displayed = period;
   } catch {

@@ -6,11 +6,13 @@ A self-hosted visitor map for static websites.
 
 ## Public map
 
-![World map showing visitor locations and a chart of daily visits](docs/map.png)
+![World map showing visitor locations and a chart of daily visits](docs/demo-public.png)
 
 ## Admin dashboard
 
-![Top countries, referrers and five recent visits visible after login](docs/dashboard.png)
+Admin adds country rankings, referrers and recent visits below the same map and chart.
+
+![Top countries, referrers and five recent visits in the Admin demo](docs/demo-admin.png)
 
 ## Deploy your own
 

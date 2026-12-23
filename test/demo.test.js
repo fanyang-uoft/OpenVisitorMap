@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { publicPins } from '../src/overview.js';
 import { example, instant } from '../demo/visits.js';
 
 test('demo periods and rankings match the fixed public and admin previews', () => {
@@ -15,6 +16,9 @@ test('demo periods and rankings match the fixed public and admin previews', () =
     assert.equal(map.total, count);
     assert.equal(admin.total, count);
     assert.equal(admin.lifetime, 1639);
+    assert.equal(map.lifetime, admin.lifetime);
+    assert.deepEqual(map.locations, publicPins(admin.locations));
+    assert.deepEqual(map.totals, admin.totals);
     assert.equal(map.trend.end, '2026-12-23');
     assert.deepEqual(map.trend, admin.trend);
     assert.equal(map.feed, undefined);

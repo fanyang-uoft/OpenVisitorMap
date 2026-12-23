@@ -1,7 +1,7 @@
 import { locate, visitFilter, visitPage } from '../src/analytics.js';
 import { windows } from '../src/calendar.js';
 import { summarizeDashboard } from '../src/dashboard.js';
-import { publicPins } from '../src/overview.js';
+import { publicOverview } from '../src/overview.js';
 import { sourceKey } from '../src/sources.js';
 
 // A fixed clock and seeded sequence keep the demo and README reproducible.
@@ -130,13 +130,6 @@ export function example(path) {
   };
   if (kind === 'visits') return feed;
   const stats = summarizeDashboard(instant, range, rows, [], visible[0]?.location);
-  if (kind === 'overview')
-    return {
-      site,
-      timeZone,
-      total: stats.total,
-      locations: publicPins(stats.locations),
-      trend: stats.trend,
-    };
+  if (kind === 'overview') return publicOverview(site, timeZone, stats, all.length);
   return { site, timeZone, ...stats, feed, lifetime: all.length, version: 'demo' };
 }

@@ -71,11 +71,9 @@ export function drawMap(
   const pins = [];
   let { scale = 1, x = 0, y = 0 } = viewport || {};
   const points = locations.filter((loc) => loc.point);
-  const latest = points.find((p) => p.latest);
   const max = Math.max(1, points[0]?.views || 0);
-  // Smaller and most recent markers sit above the larger historical ones.
-  const ordered = points.filter((p) => !p.latest).reverse();
-  if (latest) ordered.push(latest);
+  // Draw smaller markers last so they stay visible in crowded areas.
+  const ordered = points.reverse();
   // Keep the extra hit area behind every visible marker so it can never
   // intercept a click directly on a neighbouring city.
   const targets =
@@ -86,7 +84,7 @@ export function drawMap(
     const label = placeName(loc);
     const radius = 3.6 + 6.5 * Math.sqrt(loc.views / max);
     const dot = svgNode('g', {
-      class: loc.latest ? 'pin latest' : 'pin',
+      class: 'pin',
       tabindex: openReport ? '-1' : '0',
       role: onSelect ? 'button' : 'img',
       'aria-label': label + ' · ' + number(loc.views) + (loc.views === 1 ? ' view' : ' views'),
@@ -102,7 +100,6 @@ export function drawMap(
         el('strong', '', label),
         el('span', '', number(loc.views) + (loc.views === 1 ? ' view' : ' views')),
       );
-      if (loc.last) tooltip.append(el('span', '', 'Last visit · ' + relativeTime(loc.last)));
       tooltip.hidden = false;
       const box = dot.getBoundingClientRect(),
         rect = root.getBoundingClientRect();

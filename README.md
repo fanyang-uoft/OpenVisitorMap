@@ -1,8 +1,14 @@
 # OpenVisitorMap
 
-A self-hosted visitor map for static websites. Visitors see a map and traffic trends. Sign in for recent visits, top countries and referrers.
+A self-hosted visitor map for static websites. Both previews use simulated visits.
 
-[Public map](docs/map.png) · [Admin dashboard](docs/dashboard.png) · Both previews use sample data.
+## Public map
+
+![World map showing visitor locations and a chart of daily visits](docs/map.png)
+
+## Admin dashboard
+
+![Top countries, referrers and five recent visits visible after login](docs/dashboard.png)
 
 ## Deploy your own
 

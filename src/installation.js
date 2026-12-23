@@ -64,7 +64,15 @@ async function installation(bindings, origin, schema) {
 async function configuration(bindings, url, schema) {
   if (bindings.OWNER_VERIFIER !== undefined && !passwordSettings(bindings.OWNER_VERIFIER))
     throw new Error('Invalid owner override.');
-  const row = await installation(bindings, url.origin, schema);
+  // Existing sites with a bound verifier and origin predate owner_setup.
+  // Keep their original database and retention policy intact.
+  const existing =
+    bindings.OWNER_VERIFIER &&
+    bindings.HOMEPAGE_ORIGIN &&
+    bindings.WEBSITE_URL === undefined &&
+    bindings.MAP_CONFIG === undefined &&
+    bindings.ADMIN_PASSWORD === undefined;
+  const row = existing ? {} : await installation(bindings, url.origin, schema);
   const verifier = bindings.OWNER_VERIFIER ?? row.verifier;
   const saved = row.settings == null ? null : JSON.parse(row.settings);
   const { ADMIN_PASSWORD, MAP_CONFIG, ...env } = bindings;

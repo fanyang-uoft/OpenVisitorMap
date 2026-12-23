@@ -273,3 +273,46 @@ test('existing owners keep their policy and historical IPs when viewing or recor
   assert.equal(db.prepare('SELECT COUNT(ip_address) n FROM visit_events').get().n, 10001);
   assert.equal(db.prepare('SELECT settings FROM owner_setup').get().settings, saved);
 });
+
+test('existing eight-migration sites keep visits, sessions and calendar without setup', async (t) => {
+  const { db, DB } = database(t, 8);
+  const { credential, verifier, env } = await sample(t);
+  delete env.MAP_CONFIG;
+  Object.assign(env, {
+    DB,
+    HOMEPAGE_ORIGIN: home,
+    RECORD_VISITOR_IP: 'true',
+    OWNER_VERIFIER: verifier,
+    REPORT_TIME_ZONE: 'America/Toronto',
+  });
+  const call = (path, options) => createApp({}).fetch(new Request(base + path, options), env);
+  const report = '/api/owner/sites/homepage/report?days=all&tz=Asia%2FTokyo';
+  await countView(DB, { id: 'homepage', events: true }, Date.now() - 1000, { country: 'CA' });
+  const schema = () => db.prepare('SELECT name FROM sqlite_schema').all();
+  const before = schema();
+  assert.equal((await call(report)).status, 401);
+  const login = await call('/api/owner/login', {
+    method: 'POST',
+    headers: { Origin: base, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ credential }),
+  });
+  assert.equal(login.status, 204);
+  const Cookie = login.headers.get('Set-Cookie').split(';')[0];
+  const view = await call('/api/sites/homepage/view', {
+    method: 'POST',
+    headers: { Origin: home, 'CF-Connecting-IP': '192.0.2.25' },
+  });
+  assert.equal(view.status, 204);
+  const owner = await (await call(report, { headers: { Cookie } })).json();
+  assert.equal(owner.lifetime, 2);
+  assert.equal(owner.timeZone, 'America/Toronto');
+  assert.equal(
+    db.prepare('SELECT ip_address FROM visit_events WHERE id=2').get().ip_address,
+    '192.0.2.25',
+  );
+  const overview = await (await call('/api/sites/homepage/overview?tz=UTC')).json();
+  assert.equal(overview.total, 2);
+  assert.equal(overview.timeZone, owner.timeZone);
+  assert.ok(!JSON.stringify(overview).includes('192.0.2.25'));
+  assert.deepEqual(schema(), before);
+});

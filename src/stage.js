@@ -108,7 +108,7 @@ async function publicAPI(request, url, env) {
     !['1', '7', '30', '90', 'all'].includes(days)
   )
     return json({ error: 'Invalid period' }, 400);
-  const timeZone = viewerZone(params);
+  const timeZone = viewerZone(params, env.REPORT_TIME_ZONE);
   if (!timeZone) return json({ error: 'Invalid time zone' }, 400);
   if (match[2] === 'overview' || days !== 'all') {
     const data = await overview(env.DB, site, days, Date.now(), timeZone);

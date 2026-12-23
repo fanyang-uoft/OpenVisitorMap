@@ -47,7 +47,6 @@ export function publishFork(file, secrets, run = cli) {
 }
 
 // The button replaces the placeholder with a dedicated D1 ID in the clone.
-// A plain Workers Builds import may still have the unassigned template.
 const placeholder = '00000000-0000-0000-0000-000000000000';
 export function checkWebTemplate(config, allowRename = false) {
   const db = config.d1_databases?.[0];
@@ -70,10 +69,14 @@ export function checkWebTemplate(config, allowRename = false) {
     throw new Error('Use a clean web template with a dedicated Worker and an unassigned DB binding.');
 }
 
-// Keep the repository unchanged. A Git import without a provisioned ID lets
-// Wrangler provision DB and the Worker initializes an empty database on use.
-export function publishUnbound(config, args, run = cli, allowRename = false) {
-  checkWebTemplate(config, allowRename);
+export function publishButton(source = template, run = cli) {
+  const config = read(source);
+  const id = config.d1_databases?.[0]?.database_id;
+  if (id && id !== placeholder) {
+    checkRelease(config);
+    return run('deploy', '--config', source);
+  }
+  checkWebTemplate(config, true);
   const file = 'wrangler.local.auto-' + randomBytes(8).toString('hex') + '.jsonc';
   const { binding, migrations_dir } = config.d1_databases[0];
   writeFileSync(file, JSON.stringify({ ...config, d1_databases: [{ binding, migrations_dir }] }), {
@@ -81,20 +84,8 @@ export function publishUnbound(config, args, run = cli, allowRename = false) {
     mode: 0o600,
   });
   try {
-    run('deploy', '--config', file, ...args);
+    run('deploy', '--config', file);
   } finally {
     if (existsSync(file)) unlinkSync(file);
   }
-}
-
-// The native button supplies runtime secrets, never build inputs or a secrets file.
-export function publishButton(file = template, run = cli) {
-  const config = read(file);
-  const id = config.d1_databases?.[0]?.database_id;
-  if (!id || id === placeholder) return publishUnbound(config, [], run, true);
-  // The button already created and bound D1. The Worker's first request
-  // initializes only a blank DB, with its migration ledger, in one batch.
-  // Do not request remote SQL permissions or migrate an arbitrary selected DB.
-  checkRelease(config);
-  run('deploy', '--config', file);
 }

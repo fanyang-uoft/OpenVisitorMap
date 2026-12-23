@@ -92,7 +92,7 @@ function prepareLogin(button) {
       if (!config.ok) throw new Error('Unavailable');
       const { salt, method } = await config.json();
       let body;
-      if (typeof __QUICK_INSTALL__ !== 'undefined' && __QUICK_INSTALL__ && method === 'password') {
+      if (method === 'password') {
         if (!window.isSecureContext) return message('Open the map over HTTPS to sign in.');
         body = { password: password.value };
       } else {
@@ -133,7 +133,7 @@ export async function openDashboard() {
   const remaining = await sessionLifetime(fetch, () => {
     setup = true;
   });
-  if (setup && typeof __QUICK_INSTALL__ !== 'undefined' && __QUICK_INSTALL__) {
+  if (setup) {
     location.replace('/setup');
     return true;
   }
@@ -155,7 +155,7 @@ export async function openDashboard() {
     document.querySelector('main').hidden = true;
     channel?.close();
   });
-  if (typeof __QUICK_INSTALL__ !== 'undefined' && __QUICK_INSTALL__) {
+  if (__SHOW_SETTINGS__) {
     const embed = document.createElement('a');
     embed.href = '/setup';
     embed.textContent = 'Settings';

@@ -1,5 +1,5 @@
 import { homepageOrigin } from './config.js';
-import { nonce, passwordCredential, passwordVerifier, passwordSettings } from './password.js';
+import { passwordSettings } from './password.js';
 
 export function adminEmail(value) {
   if (
@@ -20,17 +20,7 @@ export function siteSettings({ homepage, email, recordIP = true }) {
   };
 }
 
-// Same format for the browser and Cloudflare Builds. Neither the password
-// nor the password-equivalent login credential goes in the deployment config.
-export async function createDeployment(values, password) {
-  const settings = siteSettings(values);
-  if (typeof password !== 'string' || !password.trim() || /[\r\n]/.test(password))
-    throw new Error('Enter a nonempty password.');
-  const salt = nonce(16);
-  const verifier = await passwordVerifier(await passwordCredential(password, salt), salt);
-  return JSON.stringify({ ...settings, verifier });
-}
-
+// Read settings from earlier installations.
 export function readDeployment(text) {
   if (typeof text !== 'string' || text.length > 4096) throw new Error('Missing or invalid MAP_CONFIG.');
   let values;

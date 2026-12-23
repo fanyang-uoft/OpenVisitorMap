@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
-export function database(t) {
+export function database(t, migrations = Infinity) {
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
   for (const name of [
@@ -16,7 +16,7 @@ export function database(t) {
     '0009_owner_setup',
     '0010_site_settings',
     '0011_ip_window',
-  ]) {
+  ].slice(0, migrations)) {
     db.exec(readFileSync(new URL('../migrations/' + name + '.sql', import.meta.url), 'utf8'));
   }
   const DB = {

@@ -25,6 +25,7 @@ const vendors = [
   ...fonts.map((name) => '@fontsource-variable/' + name),
 ];
 let notices = 'Map data: Natural Earth · https://www.naturalearthdata.com/ (public domain)\n';
+notices += 'GitHub mark: Simple Icons (CC0) · https://simpleicons.org/\n';
 for (const vendor of vendors) {
   notices +=
     '\n' + vendor + '\n' + (await readFile('node_modules/' + vendor + '/LICENSE', 'utf8')) + '\n';
@@ -60,7 +61,7 @@ await build({
   ...options,
   entryPoints: ['stage/public.js'],
   outdir: out,
-  define: { __QUICK_INSTALL__: 'true' },
+  define: { __SHOW_SETTINGS__: JSON.stringify(process.env.OVM_EXISTING_SITE !== '1') },
 });
 // Only the library is static. The owner module loads it on the first map click.
 await build({

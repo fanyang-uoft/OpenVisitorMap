@@ -101,7 +101,7 @@ export async function handle(
     if (!site.events) return error('Visit details unavailable', 404);
     const filter = visitFilter(searchParams);
     if (!filter) return error('Invalid filter or cursor', 400);
-    const timeZone = viewerZone(searchParams);
+    const timeZone = viewerZone(searchParams, env.REPORT_TIME_ZONE);
     if (!timeZone) return error('Invalid time zone', 400);
     const range = windows(now, period, searchParams, timeZone);
     if (!range) return error('Invalid date range or hour', 400);

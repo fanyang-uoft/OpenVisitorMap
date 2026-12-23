@@ -9,7 +9,8 @@ export function localZone() {
 
 // The region is a read-only report parameter. Keep the browser's spelling of
 // IANA aliases so a newer server never hands back an ID the browser can't use.
-export function viewerZone(params) {
+export function viewerZone(params, fixedZone) {
+  if (fixedZone) return fixedZone;
   const values = params.getAll('tz');
   if (!values.length) return 'UTC';
   const [zone] = values;

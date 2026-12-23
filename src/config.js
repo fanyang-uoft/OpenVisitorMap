@@ -1,4 +1,4 @@
-// The wizard, the CLI and the Worker all validate the same HTTPS origin.
+// The workflow and the Worker all validate the same HTTPS origin.
 export function homepageOrigin(value) {
   if (typeof value !== 'string') throw new Error('Enter an HTTPS website address.');
   let url;

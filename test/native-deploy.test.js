@@ -82,20 +82,19 @@ test('first request leaves an unrelated nonempty database untouched', async (t) 
   assert.equal(db.prepare('SELECT value FROM existing').get().value, 'keep');
 });
 
-test('both guides open with the official button and keep fork credentials collapsed', () => {
-  for (const file of ['README.md', 'docs/install.zh-CN.md']) {
-    const guide = readFileSync(file, 'utf8');
-    const [intro, rest] = guide.split('<details>');
-    assert.ok(
-      intro.includes(
-        'https://deploy.workers.cloudflare.com/?url=https://github.com/fanyang-uoft/OpenVisitorMap)',
-      ),
-    );
-    assert.doesNotMatch(intro, /CLOUDFLARE_API_TOKEN|\/fork\)|permissionGroupKeys/);
-    const [folded, footer] = rest.split('</details>');
-    assert.match(folded, /<summary>.*fork.*<\/summary>/i);
-    assert.ok(folded.includes('https://github.com/fanyang-uoft/OpenVisitorMap/fork'));
-    assert.ok(folded.includes('CLOUDFLARE_API_TOKEN'));
-    assert.doesNotMatch(footer, /CLOUDFLARE_API_TOKEN/);
+test('the README documents the fork workflow and links both previews', () => {
+  const guide = readFileSync('README.md', 'utf8');
+  for (const value of [
+    'OpenVisitorMap/fork',
+    'CLOUDFLARE_API_TOKEN',
+    'WEBSITE_URL',
+    'ADMIN_EMAIL',
+    'ADMIN_PASSWORD',
+    'Deploy map',
+  ])
+    assert.ok(guide.includes(value));
+  for (const file of ['docs/map.png', 'docs/dashboard.png']) {
+    assert.ok(guide.includes('(' + file + ')'));
+    assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG');
   }
 });

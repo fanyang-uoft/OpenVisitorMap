@@ -30,14 +30,17 @@
   },
   "cloudflare": {
     "bindings": {
+      "DB": {
+        "description": "Keep **Create new** and **Automatic** for a dedicated database."
+      },
       "WEBSITE_URL": {
-        "description": "Website URL — Enter the HTTPS origin of the website that will display the map, e.g. `https://name.github.io`."
+        "description": "Your site’s HTTPS address without a path, e.g. `https://name.github.io`."
       },
       "ADMIN_EMAIL": {
-        "description": "Admin email — Visible only to the signed-in owner. Email recovery is not yet available."
+        "description": "Private contact email. Password recovery is unavailable."
       },
       "ADMIN_PASSWORD": {
-        "description": "Admin password — Choose a unique password for the map dashboard. Keep it in your password manager."
+        "description": "Choose a unique password for the map dashboard."
       }
     }
   }

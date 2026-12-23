@@ -91,9 +91,13 @@ try {
   await call('/admin.html', 404);
   await call('/visit.js', 404);
   await post('/api/setup', 405, {});
-  await call('/api/owner/visit.js', 401);
-  await call(session, 200);
-  await call('/api/setup', 401);
+  // Start with an empty D1. The dashboard and widget can arrive together.
+  await Promise.all([
+    call(session, 200),
+    call('/api/setup', 401),
+    call('/api/owner/visit.js', 401),
+    call('/api/sites/homepage/overview', 200),
+  ]);
   await call(report, 401);
   const prompt = await (await call('/api/owner/password', 200)).json();
   assert.deepEqual(prompt, legacy ? { salt } : { method: 'password' });
@@ -128,6 +132,11 @@ try {
     headers: { Origin: base, Cookie, 'Content-Type': 'application/json' },
     body: JSON.stringify({ timeZone: 'Australia/Sydney', recordIP: true }),
   });
+  await worker.stop();
+  worker = null;
+  // A normal button redeploy reuses D1 without a migration command.
+  base = await start();
+  assert.equal((await (await call(report, 200, owner)).json()).total, 2);
   await worker.stop();
   worker = null;
   // Replaying migrations on upgrade must keep both stored visits and owner sessions.

@@ -36,21 +36,14 @@ export function checkRelease(config) {
     throw new Error('Owner credentials must be configured as Worker secrets.');
 }
 
-export function publish(file, secrets, run = cli, unattended = false) {
+// The fork workflow verifies its repository marker and dedicated database first.
+export function publishFork(file, secrets, run = cli) {
+  if (!secrets) throw new Error('The fork requires a runtime secrets file.');
   const config = read(file);
   checkRelease(config);
   console.log('Deploying %s with database %s', config.name, config.d1_databases[0].database_name);
-  run(
-    'd1',
-    'migrations',
-    'apply',
-    'DB',
-    '--remote',
-    '--config',
-    file,
-    ...(secrets || unattended ? ['--force'] : []),
-  );
-  run('deploy', '--config', file, ...(secrets ? ['--secrets-file', secrets] : []));
+  run('d1', 'migrations', 'apply', 'DB', '--remote', '--config', file, '--force');
+  run('deploy', '--config', file, '--secrets-file', secrets);
 }
 
 // The button replaces the placeholder with a dedicated D1 ID in the clone.
@@ -99,5 +92,9 @@ export function publishButton(file = template, run = cli) {
   const config = read(file);
   const id = config.d1_databases?.[0]?.database_id;
   if (!id || id === placeholder) return publishUnbound(config, [], run, true);
-  publish(file, null, run, true);
+  // The button already created and bound D1. The Worker's first request
+  // initializes only a blank DB, with its migration ledger, in one batch.
+  // Do not request remote SQL permissions or migrate an arbitrary selected DB.
+  checkRelease(config);
+  run('deploy', '--config', file);
 }

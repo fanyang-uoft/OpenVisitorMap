@@ -3,7 +3,7 @@ import { writeFileSync, unlinkSync, mkdtempSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { initialOwner } from '../src/worker-owner.js';
-import { checkWebTemplate, cli, publish, read, template } from './release.mjs';
+import { checkWebTemplate, cli, publishFork, read, template } from './release.mjs';
 
 export async function deployFork(env, request = fetch, run = cli) {
   const { CLOUDFLARE_API_TOKEN: token, GITHUB_REPOSITORY_ID: id, GITHUB_EVENT_NAME: event } = env;
@@ -91,7 +91,7 @@ export async function deployFork(env, request = fetch, run = cli) {
   try {
     writeFileSync(file, JSON.stringify(config), { flag: 'wx', mode: 0o600 });
     writeFileSync(secrets, JSON.stringify(credentials), { flag: 'wx', mode: 0o600 });
-    publish(file, secrets, run, true);
+    publishFork(file, secrets, run);
   } finally {
     for (const path of [secrets, file]) {
       try {

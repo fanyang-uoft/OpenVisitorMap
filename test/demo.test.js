@@ -28,9 +28,30 @@ test('demo periods and rankings match the fixed public and admin previews', () =
   assert.equal(report.referrers[0].views, 308);
   assert.equal(report.feed.visits[0].at, instant - 60000);
   assert.deepEqual(
-    report.feed.visits.map((v) => v.city),
+    report.feed.visits.slice(0, 5).map((v) => v.city),
     ['Toronto', 'San Francisco', 'Tokyo', 'Singapore', 'London'],
   );
+});
+
+test('the demo loads 20 visits at a time, including in filtered results', () => {
+  for (const query of ['days=all', 'days=all&country=CA', 'days=1']) {
+    const { total, feed } = example('report?' + query);
+    let page = feed;
+    let remaining = total;
+    let previous = Infinity;
+    while (remaining > 0) {
+      assert.equal(page.visits.length, Math.min(20, remaining));
+      for (const visit of page.visits) {
+        assert.ok(visit.at < previous);
+        previous = visit.at;
+      }
+      remaining -= page.visits.length;
+      if (!remaining) break;
+      assert.ok(page.next);
+      page = example('visits?' + query + '&before=' + page.next);
+    }
+    assert.equal(page.next, null);
+  }
 });
 
 test('sample records use documentation addresses and support paging and filtering', () => {

@@ -85,6 +85,8 @@ function sample() {
       const at =
         instant - Math.floor(day * 86400000 + j * (day === 0 ? 870000 : 81000000 / count) + 60000);
       rows.push({
+        // Sample timestamps are unique and descending, so they also serve as page cursors.
+        id: at,
         city,
         country,
         network,
@@ -121,13 +123,9 @@ export function example(path) {
       (!filter.city || row.city === filter.city) &&
       (filter.source === null || sourceKey(row.referrer) === filter.source),
   );
-  const visible = rows.filter((row) => row.occurred_at >= range.since && row.occurred_at < range.until);
-  const offset = Number(filter.before || 0);
-  const end = offset + 5;
-  const feed = {
-    visits: visitPage(visible.slice(offset, end), true).visits,
-    next: end < visible.length ? end : null,
-  };
+  const until = filter.before ? Math.min(range.until, Number(filter.before)) : range.until;
+  const visible = rows.filter((row) => row.occurred_at >= range.since && row.occurred_at < until);
+  const feed = visitPage(visible, true);
   if (kind === 'visits') return feed;
   const stats = summarizeDashboard(instant, range, rows, [], visible[0]?.location);
   if (kind === 'overview') return publicOverview(site, timeZone, stats, all.length);

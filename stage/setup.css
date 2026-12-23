@@ -1,0 +1,172 @@
+body {
+  background: #f7f9fc;
+}
+main {
+  width: min(540px, calc(100% - 28px));
+  margin: clamp(16px, 6vh, 80px) auto;
+  background: white;
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 12px 36px #1c355209;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  border: 0;
+  font-family: Manrope, sans-serif;
+}
+h1 {
+  margin: 26px 0 8px;
+  font:
+    800 clamp(24px, 5vw, 30px)/1.15 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+p,
+small {
+  color: #58677b;
+  line-height: 1.55;
+}
+p {
+  margin: 8px 0 16px;
+}
+input,
+textarea,
+button {
+  width: 100%;
+  padding: 11px 12px;
+  font: inherit;
+  border: 1px solid #ccd5df;
+  border-radius: 9px;
+  background: white;
+  color: inherit;
+}
+input:focus,
+textarea:focus {
+  outline: 3px solid #ffe5d4;
+  border-color: var(--accent);
+}
+textarea {
+  font: 13px/1.55 monospace;
+  resize: vertical;
+}
+label {
+  display: block;
+  font-weight: 600;
+  margin: 16px 0 6px;
+}
+small {
+  display: block;
+  margin: 6px 0 0;
+}
+details {
+  margin-top: 10px;
+  font-size: 13px;
+}
+summary {
+  color: #52667b;
+  cursor: pointer;
+}
+button,
+button:hover {
+  cursor: pointer;
+  margin-top: 20px;
+  color: white;
+  font-weight: 650;
+  background: #202e43;
+  border: 0;
+}
+button:hover:not(:disabled) {
+  background: #364d6d;
+}
+button:disabled {
+  opacity: 0.65;
+}
+#error {
+  color: #a9380b;
+  margin: 14px 0 0;
+}
+a {
+  display: block;
+  margin-top: 20px;
+  text-align: center;
+  color: #a83d14;
+  text-decoration: none;
+  font-weight: 650;
+}
+a:hover {
+  text-decoration: underline;
+}
+@media (min-width: 550px) and (max-height: 810px) {
+  main {
+    margin: 16px auto;
+    padding: 24px 32px;
+  }
+  h1 {
+    margin: 16px 0 4px;
+  }
+  label {
+    margin: 12px 0 5px;
+  }
+}
+#status,
+small {
+  font-size: 13px;
+}
+#status {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.password-field {
+  position: relative;
+}
+#password {
+  padding-right: 68px;
+}
+#reveal {
+  margin: 0;
+  padding: 0 12px;
+  color: #41546b;
+  background: transparent;
+  width: auto;
+  font-size: 13px;
+}
+#reveal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+}
+#handoff p {
+  font-size: 13px;
+  margin: 12px 0 0;
+}
+#handoff a {
+  margin-top: 10px;
+}
+input[readonly] {
+  background: var(--tint);
+  color: #58677b;
+}
+#instructions {
+  margin: 0 0 8px;
+}
+#snippet {
+  display: block;
+  field-sizing: content;
+  min-height: 6em;
+  max-height: 40vh;
+  overflow-wrap: anywhere;
+}
+#copy {
+  margin: 14px 0 8px;
+}
+@media (max-width: 540px) {
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Visitor Map · OpenVisitorMap</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/stage.css?v=23" />
+    <script defer src="/public.js?v=7"></script>
+  </head>
+  <body class="report-page public-page">
+    <main>
+      <div class="mast">
+        <div class="identity">
+          <img src="/mark.svg" alt="" width="38" height="38" />
+          <div>
+            <h1>Visitor Map</h1>
+            <span id="site"></span>
+          </div>
+        </div>
+        <div class="tools">
+          <div id="period" role="group" aria-label="Reporting period">
+            <button data-days="1" aria-pressed="false">Today</button>
+            <button data-days="7" aria-pressed="false">7 days</button>
+            <button data-days="30" aria-pressed="false">30 days</button>
+            <button data-days="90" aria-pressed="false">90 days</button>
+            <button data-days="all" aria-pressed="true">All time</button>
+          </div>
+          <button
+            id="refresh"
+            title="Refresh report · Updates every minute while visible"
+            aria-label="Refresh report"
+          >
+            <svg viewBox="0 0 24 24" data-icon="refresh" aria-hidden="true">
+              <path d="M20 5v6h-6M20 11a8 8 0 1 0-1.6 6" />
+            </svg>
+          </button>
+          <button id="access" type="button" disabled title="Sign in to view full statistics">
+            Login
+          </button>
+        </div>
+      </div>
+      <p role="status" id="progress">Loading visits…</p>
+      <div id="report" hidden>
+        <section class="atlas" aria-label="Visitor locations">
+          <div class="overview">
+            <div class="totals">
+              <span><b id="total"></b> <span id="unit">views</span></span>
+            </div>
+          </div>
+          <div id="map" aria-label="Double-click to zoom in. Select a pin to see its count."></div>
+        </section>
+        <section class="trend" aria-labelledby="trend-label">
+          <div class="section-head">
+            <div class="trend-title">
+              <h2 id="trend-label">Daily Visits</h2>
+              <span id="trend-range"></span>
+            </div>
+            <button id="trend-back" hidden>← Back</button>
+          </div>
+          <div class="plot">
+            <div id="ticks" aria-hidden="true"></div>
+            <div id="scroll-days">
+              <div id="days" role="group" aria-labelledby="trend-label"></div>
+            </div>
+            <div id="readout" role="tooltip" hidden></div>
+          </div>
+        </section>
+        <footer><span id="updated"></span></footer>
+      </div>
+      <noscript>Enable JavaScript to view the map and visit trends.</noscript>
+    </main>
+    <dialog id="login" aria-labelledby="login-title">
+      <form id="login-form" method="post">
+        <div class="login-head">
+          <h2 id="login-title">Admin login</h2>
+          <button type="button" id="cancel-login" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" data-icon="close">
+              <path d="m6 6 12 12M6 18 18 6" />
+            </svg>
+          </button>
+        </div>
+        <input
+          type="password"
+          id="password"
+          aria-label="Password"
+          placeholder="Password"
+          required
+          autocomplete="current-password"
+          autofocus
+        />
+        <p id="login-error" role="alert" hidden></p>
+        <button type="submit" id="submit-login">Login</button>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "name": "open-visitor-map",
+  "version": "0.1.0",
+  "description": "A self-hosted visitor map for static websites.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "npm run build && npm test && wrangler deploy --dry-run",
+    "smoke": "node scripts/smoke.mjs",
+    "dev": "npm run build && wrangler dev --local",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/manrope": "5.3.2",
+    "d3-geo": "3.1.2",
+    "esbuild": "0.28.2",
+    "flag-icons": "7.9.0",
+    "leaflet": "1.9.4",
+    "prettier": "3.10.3",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2",
+    "wrangler": "4.176.2"
+  },
+  "cloudflare": {
+    "bindings": {
+      "WEBSITE_URL": {
+        "description": "Website URL — Enter the HTTPS origin of the website that will display the map, e.g. `https://name.github.io`."
+      },
+      "ADMIN_EMAIL": {
+        "description": "Admin email — Visible only to the signed-in owner. Email recovery is not yet available."
+      },
+      "ADMIN_PASSWORD": {
+        "description": "Admin password — Choose a unique password for the map dashboard. Keep it in your password manager."
+      }
+    }
+  }
+}

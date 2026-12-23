@@ -1,0 +1,50 @@
+name: Deploy map
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: visitor-map-release
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event.repository.fork && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Check installation settings
+        id: check
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.ADMIN_EMAIL != '' && secrets.ADMIN_PASSWORD != '' && secrets.WEBSITE_URL != '' }}
+        run: |
+          if [ "$READY" = "true" ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "Set CLOUDFLARE_API_TOKEN, WEBSITE_URL, ADMIN_EMAIL and ADMIN_PASSWORD in [your fork's secrets]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/settings/secrets/actions) and rerun this workflow." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          else
+            echo 'No deployment configured for this fork.'
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version-file: .node-version
+      - name: Build and test without credentials
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci && npm run check
+      - name: Install or update the map
+        if: steps.check.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WEBSITE_URL: ${{ secrets.WEBSITE_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: node scripts/deploy-fork.mjs

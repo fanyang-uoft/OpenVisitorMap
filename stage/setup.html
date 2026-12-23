@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Settings · OpenVisitorMap</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/setup.css" />
+    <script defer src="/setup.js"></script>
+  </head>
+  <body>
+    <main>
+      <header><img src="/mark.svg" width="38" height="38" alt="" />OpenVisitorMap</header>
+      <h1 id="title">Map settings</h1>
+      <p id="status" role="status">Loading settings…</p>
+      <section id="ready" hidden>
+        <div id="account">
+          <label for="email">Admin email</label>
+          <input id="email" type="email" readonly />
+        </div>
+        <label for="snippet">Embed code</label>
+        <small id="instructions"></small>
+        <textarea id="snippet" rows="5" readonly spellcheck="false"></textarea>
+        <button type="button" id="copy">Copy embed code</button>
+        <details id="custom">
+          <summary>Custom referral links</summary>
+          <p>
+            Match links such as <code>?src=lab</code> to a website. Enter one tag and domain per line.
+            These apply when the browser provides no referrer.
+          </p>
+          <label for="tags">Optional sources</label>
+          <textarea id="tags" rows="3" placeholder="lab=lab.example.edu" spellcheck="false"></textarea>
+        </details>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <a id="dashboard" href="/" hidden>View dashboard →</a>
+    </main>
+  </body>
+</html>

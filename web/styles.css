@@ -674,13 +674,7 @@ dialog textarea {
   color: var(--muted);
   text-align: center;
   font-size: 12px;
-}
-.embedded .view-total strong {
-  font:
-    800 17px/22px Manrope,
-    sans-serif;
-  color: var(--ink);
-  letter-spacing: -0.4px;
+  line-height: 18px;
 }
 .embedded #map {
   margin: 0;

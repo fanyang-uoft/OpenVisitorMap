@@ -6,9 +6,8 @@ const root = document.getElementById('map');
 getReport(site, days)
   .then((data) => {
     const views = data.lifetime ?? data.total;
-    const count = el('p', 'view-total');
-    count.append(el('strong', '', number(views)), views === 1 ? ' total view' : ' total views');
-    root.before(count);
+    const label = views === 1 ? 'pageview' : 'pageviews';
+    root.before(el('p', 'view-total', number(views) + ' ' + label));
     const href = '/?' + new URLSearchParams({ site: data.site.id, days });
     drawMap(root, data.locations, { openReport: href });
   })

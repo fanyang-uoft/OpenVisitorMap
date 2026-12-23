@@ -10,7 +10,7 @@ Click the widget to open the full report.
 
 <p align="center">
   <a href="https://fanyang-uoft.github.io/OpenVisitorMap/">
-    <img src="docs/demo-widget.png" width="512" alt="Visitor map widget with 1,639 total views. Open the live demo.">
+    <img src="docs/demo-widget.png" width="512" alt="Visitor map widget with 1,639 pageviews. Open the live demo.">
   </a>
 </p>
 

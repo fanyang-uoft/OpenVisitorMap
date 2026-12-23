@@ -27,20 +27,23 @@ const html = (await source('stage/index.html'))
   .replace(
     /<link rel="stylesheet"[\s\S]*?<\/script>/,
     `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'" />
-    <link rel="stylesheet" href="./demo.css?v=3" />
-    <script defer src="./demo.js?v=4"></script>`,
+    <link rel="stylesheet" href="./demo.css?v=4" />
+    <script defer src="./demo.js?v=5"></script>`,
   )
   .replace('<h1>Visitor Map</h1>', '<h1>Visitor Map <span>Demo</span></h1>')
+  .replace(/<button\s+id="refresh"[\s\S]*?<\/button>/, '<button id="refresh" hidden></button>')
+  .replace('<dialog id="login"', '<dialog id="login" aria-describedby="demo-note"')
+  .replace('<form id="login-form" method="post">', '')
   .replace(
-    /<button\s+id="refresh"[\s\S]*?id="access"[\s\S]*?<\/button>/,
-    `<button id="refresh" hidden></button>
-          <nav class="demo-view" aria-label="Demo view">
-            <a href="?view=public">Public</a>
-            <a href="?view=admin">Admin</a>
-          </nav>`,
-  )
-  .replace(/<dialog id="login"[\s\S]*?<\/dialog>/, '');
-if (!html.includes('class="demo-view"') || /<form|password|src="\/|href="\/|\/public\.js/.test(html))
+    /<input\s+type="password"[\s\S]*?<\/form>/,
+    `<p id="demo-note">No password is required for this demo.</p>
+        <button type="button" id="submit-login" autofocus>Continue</button>`,
+  );
+if (
+  !html.includes('id="access"') ||
+  !html.includes('id="demo-note"') ||
+  /<form|<input|src="\/|href="\/|\/public\.js/.test(html)
+)
   throw new Error('Unexpected demo template');
 await writeFile(out + 'index.html', html);
 

@@ -1017,7 +1017,7 @@ html:has(#visit-location[open]) {
   .totals {
     font-size: 12px;
     display: grid;
-    grid-template-columns: repeat(6, auto);
+    grid-template-columns: repeat(5, auto);
     gap: 10px 4px;
   }
   .totals > span {
@@ -1044,9 +1044,31 @@ html:has(#visit-location[open]) {
 }
 @media (max-width: 575px) {
   .totals {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px 14px;
   }
-  .totals > span:nth-child(4) {
+  .totals > span:first-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .totals #total {
+    font-size: 24px;
+  }
+  .totals > span:first-child span {
+    text-transform: lowercase;
+  }
+  .totals > span + span {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-left: 14px;
+  }
+  .totals > span + span b {
+    font-size: 15px;
+  }
+  .totals > span:nth-child(even) {
     border-left: none;
     padding-left: 0;
   }
@@ -1057,12 +1079,6 @@ html:has(#visit-location[open]) {
   }
   .section-head > span {
     font-size: 11px;
-  }
-}
-@media (max-width: 360px) {
-  .totals > span b,
-  .totals #total {
-    font-size: 17px;
   }
 }
 #login {

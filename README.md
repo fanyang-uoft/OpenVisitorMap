@@ -2,7 +2,7 @@
 
 A self-hosted visitor map for static websites. Click the widget below to open the full report.
 
-[**Live demo**](https://fanyang-uoft.github.io/OpenVisitorMap/) · Switch between Public and Admin without signing in. Both views use the fixed sample data shown below.
+[**Live demo**](https://fanyang-uoft.github.io/OpenVisitorMap/) · Click **Login** to explore the admin dashboard with sample data. No password is required.
 
 <p align="center">
   <a href="https://fanyang-uoft.github.io/OpenVisitorMap/">

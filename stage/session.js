@@ -177,7 +177,7 @@ export async function openDashboard() {
       button.disabled = false;
     }
   };
-  const modulePath = '/api/owner/visit.js?v=28';
+  const modulePath = '/api/owner/visit.js?v=29';
   try {
     await import(modulePath);
   } catch {

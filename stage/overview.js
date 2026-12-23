@@ -8,7 +8,7 @@ export function renderOverview(data, previous, drawTrend, drill = [], onSelect) 
   $('site').textContent = data.site.name;
   document.title = 'Visitor Map · ' + data.site.name;
   $('total').textContent = number(data.lifetime);
-  for (const key of ['today', 'yesterday', 'last7', 'last30', 'last90']) {
+  for (const key of ['today', 'last7', 'last30', 'last90']) {
     $(key).textContent = number(data.totals[key]);
   }
   $('report').hidden = false;

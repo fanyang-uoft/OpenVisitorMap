@@ -1,11 +1,11 @@
 import { locate, visitFilter, visitPage } from '../src/analytics.js';
-import { windows } from '../src/calendar.js';
+import { calendarFor, shift, windows } from '../src/calendar.js';
 import { summarizeDashboard } from '../src/dashboard.js';
 import { publicOverview } from '../src/overview.js';
 import { sourceKey } from '../src/sources.js';
 
 // A fixed clock and seeded sequence keep the demo and README reproducible.
-export const instant = Date.parse('2026-12-23T09:41:00Z');
+export const instant = Date.parse('2026-12-23T16:41:00-05:00');
 const timeZone = 'America/Toronto';
 const site = { id: 'homepage', name: 'research.example.edu' };
 const cities = [
@@ -65,6 +65,29 @@ const sources = [
 ];
 const devices = ['macOS', 'Windows', 'iOS', 'Linux', 'Android', 'Windows', 'macOS'];
 
+// Hourly counts run from midnight to the partial 4 pm hour. Past days start with yesterday.
+const todayByHour = [1, 2, 1, 1, 2, 1, 2, 3, 4, 3, 5, 4, 2, 4, 6, 4, 3];
+const previousDays = [
+  38, 48, 56, 31, 28, 20, 21, 43, 42, 56, 52, 41, 27, 16, 25, 24, 25, 42, 20, 21, 15, 22, 35, 39, 39, 30,
+  18, 18, 30, 36, 24, 18, 18, 19, 12, 27, 35, 36, 26, 30, 17, 21, 34, 21, 24, 28, 22, 11, 16, 26, 28, 24,
+  20, 25, 14, 13, 18, 20, 6,
+];
+
+function* sampleTimes() {
+  const { localTime, midnight } = calendarFor(timeZone);
+  const today = localTime(instant).day;
+  const start = midnight(today);
+  let end = instant;
+  function* interval(begin, views) {
+    const spacing = (end - begin) / views;
+    for (let i = 0; i < views; i++) yield end - 60000 - Math.floor(i * spacing);
+    end = begin;
+  }
+  for (let h = todayByHour.length - 1; h >= 0; h--) yield* interval(start + h * 3600000, todayByHour[h]);
+  for (const [i, views] of previousDays.entries())
+    yield* interval(midnight(shift(today, -i - 1)), views);
+}
+
 function sample() {
   const rows = [];
   let seed = 12;
@@ -72,38 +95,31 @@ function sample() {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
-  for (let day = 0; day < 59; day++) {
-    const count =
-      day === 0 ? 12 : Math.round((11 + random() * 32) * (day % 7 >= 5 ? 0.52 : 1) * (1.7 - day / 52));
-    for (let j = 0; j < count; j++) {
-      const i = rows.length;
-      const index = i < 20 ? i : Math.floor(random() ** 2 * cities.length);
-      const [city, country, latitude, longitude, network] = cities[index];
-      const os = devices[i % devices.length];
-      const address =
-        ['192.0.2.', '198.51.100.', '203.0.113.'][i % 3] + (1 + Math.floor(random() * 250));
-      const at =
-        instant - Math.floor(day * 86400000 + j * (day === 0 ? 870000 : 81000000 / count) + 60000);
-      rows.push({
-        // Sample timestamps are unique and descending, so they also serve as page cursors.
-        id: at,
-        city,
-        country,
-        network,
-        os,
-        device: ['iOS', 'Android'].includes(os) ? 'Mobile' : 'Desktop',
-        location: JSON.stringify(locate({ city, country, latitude, longitude })),
-        occurred_at: at,
-        last_seen: at,
-        views: 1,
-        hour: Math.floor(at / 3600000),
-        ip_address: address,
-        ip_latitude: latitude,
-        ip_longitude: longitude,
-        referrer: sources[i % sources.length],
-        navigation: 'navigate',
-      });
-    }
+  for (const at of sampleTimes()) {
+    const i = rows.length;
+    const index = i < 20 ? i : Math.floor(random() ** 2 * cities.length);
+    const [city, country, latitude, longitude, network] = cities[index];
+    const os = devices[i % devices.length];
+    const address = ['192.0.2.', '198.51.100.', '203.0.113.'][i % 3] + (1 + Math.floor(random() * 250));
+    rows.push({
+      // Sample timestamps are unique and descending, so they also serve as page cursors.
+      id: at,
+      city,
+      country,
+      network,
+      os,
+      device: ['iOS', 'Android'].includes(os) ? 'Mobile' : 'Desktop',
+      location: JSON.stringify(locate({ city, country, latitude, longitude })),
+      occurred_at: at,
+      last_seen: at,
+      views: 1,
+      hour: Math.floor(at / 3600000),
+      ip_address: address,
+      ip_latitude: latitude,
+      ip_longitude: longitude,
+      referrer: sources[i % sources.length],
+      navigation: 'navigate',
+    });
   }
   return rows;
 }

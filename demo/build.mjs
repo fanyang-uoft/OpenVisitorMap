@@ -38,7 +38,7 @@ const html = (await source('stage/index.html'))
     /<link rel="stylesheet"[\s\S]*?<\/script>/,
     `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data: https://tile.openstreetmap.org; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'" />
     <link rel="stylesheet" href="./demo.css?v=4" />
-    <script defer src="./demo.js?v=6"></script>`,
+    <script defer src="./demo.js?v=7"></script>`,
   )
   .replace('<h1>Visitor Map</h1>', '<h1>Visitor Map <span>Demo</span></h1>')
   .replace(/<button\s+id="refresh"[\s\S]*?<\/button>/, '<button id="refresh" hidden></button>')

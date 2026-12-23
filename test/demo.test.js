@@ -7,7 +7,7 @@ import { visitCenter } from '../stage/visit-map.js';
 test('demo periods and rankings match the fixed public and admin previews', () => {
   for (const [days, count] of [
     ['all', 1639],
-    ['1', 12],
+    ['1', 48],
     ['7', 269],
     ['30', 970],
     ['90', 1639],
@@ -32,6 +32,28 @@ test('demo periods and rankings match the fixed public and admin previews', () =
     report.feed.visits.slice(0, 5).map((v) => v.city),
     ['Toronto', 'San Francisco', 'Tokyo', 'Singapore', 'London'],
   );
+});
+
+test('Today covers midnight through 16:41 Toronto time with consistent hourly filters', () => {
+  const today = example('report?days=1');
+  assert.equal(instant, Date.parse('2026-12-23T16:41:00-05:00'));
+  assert.equal(today.trend.unit, 'Hourly');
+  assert.equal(today.trend.points.length, 17);
+  assert.equal(today.trend.points.at(-1).label, '4 pm EST');
+  assert.equal(
+    today.trend.points.reduce((sum, point) => sum + point.views, 0),
+    today.total,
+  );
+  for (const [index, point] of today.trend.points.entries()) {
+    assert.equal(point.hour, Math.floor(instant / 3600000) - 16 + index);
+    assert.ok(point.views > 0);
+    const drill = example('report?days=1&from=2026-12-23&to=2026-12-23&hour=' + point.hour);
+    assert.equal(drill.total, point.views);
+    assert.equal(drill.feed.visits.length, point.views);
+    assert.ok(
+      drill.feed.visits.every((v) => v.at <= instant && Math.floor(v.at / 3600000) === point.hour),
+    );
+  }
 });
 
 test('the demo opens simulated IP coordinates in the same order as the live Leaflet map', () => {
@@ -64,7 +86,7 @@ test('the demo loads 20 visits at a time, including in filtered results', () => 
 
 test('sample records use documentation addresses and support paging and filtering', () => {
   const report = example('report?days=all&country=CA');
-  assert.equal(report.total, 345);
+  assert.equal(report.total, 334);
   const next = example('visits?days=all&country=CA&before=' + report.feed.next);
   assert.ok(next.visits[0].at < report.feed.visits.at(-1).at);
   for (const row of [...report.feed.visits, ...next.visits]) {
@@ -76,8 +98,4 @@ test('sample records use documentation addresses and support paging and filterin
   assert.ok(
     source.feed.visits.every((row) => row.country === 'CA' && row.referrer === 'scholar.google.com'),
   );
-  const today = example('report?days=1');
-  const last = today.trend.points.at(-1);
-  const drill = example('report?days=1&from=2026-12-23&to=2026-12-23&hour=' + last.hour);
-  assert.equal(drill.total, last.views);
 });

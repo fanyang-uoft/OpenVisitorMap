@@ -19,7 +19,7 @@ On new installations, full IPs and per-visit coordinates are retained for the la
 
 ## Optional dashboard on your website
 
-To display the dashboard at a path such as `/visitors/`, set the Worker variable `REPORT_PATH` to that path and serve an iframe pointing to `https://YOUR-WORKER/api/portal` there. The Worker permits framing only on the configured website origin. Choose an origin where you trust all the pages. The dashboard handles login inside the frame and never sends visit details to the parent page. Its 30-day session is independent of the standalone dashboard. If the browser blocks embedded sessions, use the standalone login.
+To display the dashboard at a path such as `/visitors/`, set the Worker variable `REPORT_PATH` to that path and serve an iframe pointing to `https://YOUR-WORKER/api/portal` there. The all-time widget will link to that path. The Worker permits framing only on the configured website origin. Choose an origin where you trust all the pages. The dashboard handles login inside the frame and never sends visit details to the parent page. Its 30-day session is independent of the standalone dashboard. If the browser blocks embedded sessions, use the standalone login.
 
 ## Local development
 

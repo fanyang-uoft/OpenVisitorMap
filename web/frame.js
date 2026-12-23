@@ -8,7 +8,7 @@ getReport(site, days)
     const views = data.lifetime ?? data.total;
     const label = views === 1 ? 'pageview' : 'pageviews';
     root.before(el('p', 'view-total', number(views) + ' ' + label));
-    const href = '/?' + new URLSearchParams({ site: data.site.id, days });
+    const href = data.reportURL || '/?' + new URLSearchParams({ site: data.site.id, days });
     drawMap(root, data.locations, { openReport: href });
   })
   .catch(() => {

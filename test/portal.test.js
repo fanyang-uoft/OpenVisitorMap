@@ -97,3 +97,19 @@ test('portal redirects retain only the allowed map selection', () => {
   assert.equal(inPortal('/admin'), false);
   assert.equal(ownerPath('session'), '/api/owner/session');
 });
+
+test('the all-time widget uses only the configured homepage path', async (t) => {
+  const { env } = fixture(t);
+  const summary = async (days = 'all') => {
+    const url = origin + '/api/sites/homepage/summary?days=' + days;
+    const response = await app.fetch(new Request(url), env);
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  assert.equal((await summary()).reportURL, homepage + '/visitors/');
+  assert.equal((await summary('7')).reportURL, undefined);
+  env.REPORT_PATH = '//untrusted.example/';
+  assert.equal((await summary()).reportURL, undefined);
+  delete env.REPORT_PATH;
+  assert.equal((await summary()).reportURL, undefined);
+});

@@ -153,8 +153,10 @@ async function publicAPI(request, url, env) {
   }
   // The all-time embed needs no time boundaries. Keep its cheap aggregate query.
   const summary = await report(env.DB, { ...site, events: false }, Date.now(), days);
+  const destination = site.id === 'homepage' && reportURL(env);
   return json({
     site: { id: site.id, name: site.name },
+    ...(destination && { reportURL: destination.href }),
     total: summary.total,
     locations: publicPins(summary.locations),
   });

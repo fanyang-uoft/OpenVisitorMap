@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publicPins } from '../src/overview.js';
 import { example, instant } from '../demo/visits.js';
+import { visitCenter } from '../stage/visit-map.js';
 
 test('demo periods and rankings match the fixed public and admin previews', () => {
   for (const [days, count] of [
@@ -31,6 +32,13 @@ test('demo periods and rankings match the fixed public and admin previews', () =
     report.feed.visits.slice(0, 5).map((v) => v.city),
     ['Toronto', 'San Francisco', 'Tokyo', 'Singapore', 'London'],
   );
+});
+
+test('the demo opens simulated IP coordinates in the same order as the live Leaflet map', () => {
+  const { visits } = example('report?days=all').feed;
+  assert.deepEqual(visitCenter(visits[0].ipPoint), [43.7, -79.4]);
+  assert.deepEqual(visitCenter(visits[2].ipPoint), [35.7, 139.7]);
+  assert.ok(visits.every((visit) => visitCenter(visit.ipPoint)));
 });
 
 test('the demo loads 20 visits at a time, including in filtered results', () => {

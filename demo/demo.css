@@ -37,24 +37,6 @@ h1 span {
   background: #172a45;
   color: white;
 }
-#visit-tiles {
-  position: relative;
-  background: white;
-}
-#visit-tiles svg {
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-}
-#visit-tiles svg.panning {
-  cursor: grabbing;
-}
-.location-body {
-  height: auto;
-  aspect-ratio: 1000 / 458;
-  max-height: 72vh;
-}
 @media (min-width: 761px) and (max-width: 850px) {
   #period button {
     padding-inline: 8px;

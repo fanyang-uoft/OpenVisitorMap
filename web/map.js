@@ -44,6 +44,11 @@ const projection = geoNaturalEarth1().fitExtent(
 );
 const outlines = geoPath(projection).digits(1)(land);
 
+export function centeredViewport(point, scale) {
+  const [x, y] = projection(point);
+  return { scale, x: W / 2 - x * scale, y: H / 2 - y * scale };
+}
+
 const locationKey = (loc) => JSON.stringify([loc.country, loc.region, loc.city]);
 export function drawMap(
   root,

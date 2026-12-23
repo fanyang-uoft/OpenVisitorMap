@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { example, instant } from '../demo/visits.js';
+
+test('demo periods and rankings match the fixed public and admin previews', () => {
+  for (const [days, count] of [
+    ['all', 1639],
+    ['1', 12],
+    ['7', 269],
+    ['30', 970],
+    ['90', 1639],
+  ]) {
+    const map = example('overview?days=' + days + '&tz=Asia/Tokyo');
+    const admin = example('report?days=' + days + '&tz=Europe/Paris');
+    assert.equal(map.total, count);
+    assert.equal(admin.total, count);
+    assert.equal(admin.lifetime, 1639);
+    assert.equal(map.trend.end, '2026-12-23');
+    assert.deepEqual(map.trend, admin.trend);
+    assert.equal(map.feed, undefined);
+    assert.ok(map.locations.every((pin) => !pin.last && !pin.latest));
+  }
+  const report = example('report?days=all');
+  assert.equal(report.referrers[0].views, 308);
+  assert.equal(report.feed.visits[0].at, instant - 60000);
+  assert.deepEqual(
+    report.feed.visits.map((v) => v.city),
+    ['Toronto', 'San Francisco', 'Tokyo', 'Singapore', 'London'],
+  );
+});
+
+test('sample records use documentation addresses and support paging and filtering', () => {
+  const report = example('report?days=all&country=CA');
+  assert.equal(report.total, 345);
+  const next = example('visits?days=all&country=CA&before=' + report.feed.next);
+  assert.ok(next.visits[0].at < report.feed.visits.at(-1).at);
+  for (const row of [...report.feed.visits, ...next.visits]) {
+    assert.equal(row.country, 'CA');
+    assert.match(row.ip, /^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d+$/);
+  }
+  const source = example('report?days=all&country=CA&source=scholar.google.com');
+  assert.ok(source.total > 0 && source.total < report.total);
+  assert.ok(
+    source.feed.visits.every((row) => row.country === 'CA' && row.referrer === 'scholar.google.com'),
+  );
+  const today = example('report?days=1');
+  const last = today.trend.points.at(-1);
+  const drill = example('report?days=1&from=2026-12-23&to=2026-12-23&hour=' + last.hour);
+  assert.equal(drill.total, last.views);
+});

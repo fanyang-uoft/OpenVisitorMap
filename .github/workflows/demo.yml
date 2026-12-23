@@ -1,0 +1,37 @@
+name: Publish demo
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.repository == 'fanyang-uoft/OpenVisitorMap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci && npm run demo && npm test
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .wrangler/ovm/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the static example
+        id: publish
+        uses: actions/deploy-pages@v4

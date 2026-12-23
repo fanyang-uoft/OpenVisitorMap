@@ -5,7 +5,7 @@ import { sourceKey } from './sources.js';
 const HOUR = 3600000;
 
 export async function dashboard(db, siteId, now, range, filter, since, owner = false) {
-  const { midnight, trend, bucket, step, zone } = range.calendar;
+  const { midnight, bucket, step, zone } = range.calendar;
   const clockSlot = bucket(Math.floor(now / step)).hour * HOUR;
   const version = (rows) => [zone, clockSlot, rows[0]?.id || 0].join('-');
   // An unchanged report costs one indexed lookup, even on an all-time dashboard.
@@ -62,6 +62,24 @@ export async function dashboard(db, siteId, now, range, filter, since, owner = f
   const results = await db.batch(queries);
   const lifetime = separateTotal ? results.pop().results[0].views : null;
   const [events, feed, current, archive] = results;
+  const stats = summarizeDashboard(
+    now,
+    range,
+    events.results,
+    archive?.results,
+    feed.results[0]?.location,
+  );
+  return {
+    ...stats,
+    ...(owner && { lifetime: lifetime ?? stats.total }),
+    feed: visitPage(feed.results, owner),
+    version: version(current.results),
+  };
+}
+
+// Both the D1 dashboard and the static example use these calendar and ranking rules.
+export function summarizeDashboard(now, range, events, archive = [], latestGeo) {
+  const { trend, bucket } = range.calendar;
   const days = new Map(),
     locations = new Map(),
     sources = new Map(),
@@ -96,19 +114,18 @@ export async function dashboard(db, siteId, now, range, filter, since, owner = f
     }
     locations.set(location, row);
   }
-  for (const row of events.results) include(row);
-  for (const row of archive?.results || []) include(row);
+  for (const row of events) include(row);
+  for (const row of archive) include(row);
   const length = 1 + Math.round((Date.parse(range.end) - Date.parse(first)) / 86400000);
   const summary = summarize(
     daysEndingAt(Date.parse(range.end), length),
     [...days].map(([day, views]) => ({ day, views })),
     [...locations.values()].sort((a, b) => b.views - a.views),
-    feed.results[0]?.location,
+    latestGeo,
   );
   const { daily, ...stats } = summary;
   return {
     ...stats,
-    ...(owner && { lifetime: lifetime ?? stats.total }),
     totals,
     trend: {
       ...trend(daily, hours, now, range.chartPeriod),
@@ -119,7 +136,5 @@ export async function dashboard(db, siteId, now, range, filter, since, owner = f
     referrers: [...sources]
       .map(([host, views]) => ({ host, views }))
       .sort((a, b) => b.views - a.views || a.host.localeCompare(b.host)),
-    feed: visitPage(feed.results, owner),
-    version: version(current.results),
   };
 }

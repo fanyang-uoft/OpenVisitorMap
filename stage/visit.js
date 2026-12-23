@@ -47,7 +47,7 @@ function flag(code) {
   const img = el('img', 'emblem');
   img.alt = '';
   img.onerror = () => img.replaceWith(el('span', 'emblem'));
-  img.src = '/flags/' + code.toLowerCase() + '.svg';
+  img.src = './flags/' + code.toLowerCase() + '.svg';
   return img;
 }
 

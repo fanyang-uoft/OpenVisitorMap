@@ -94,7 +94,7 @@ test('all three README images link to the corresponding live demo views', () => 
   ])
     assert.ok(guide.includes(value));
   const intro = guide.split('## Deploy your own')[0];
-  const demo = 'https://fanyang-uoft.github.io/OpenVisitorMap/';
+  const demo = 'https://fanyang-uoft.github.io/OpenVisitorMap/demo/';
   const [header, widgetSection] = intro.split('## Public map')[0].split('## Map widget');
   assert.ok(header.includes('(' + demo + ')'));
   const widget = widgetSection.match(/<a href="([^"]+)">\s*<img src="([^"]+)"[^>]*>\s*<\/a>/);

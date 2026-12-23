@@ -2,27 +2,27 @@
 
 A self-hosted visitor map for static websites.
 
-[**Live demo**](https://fanyang-uoft.github.io/OpenVisitorMap/) · Click **Login** to explore the admin dashboard with sample data. No password is required.
+[**Live demo**](https://fanyang-uoft.github.io/OpenVisitorMap/demo/) · Click **Login** to explore the admin dashboard with sample data. No password is required.
 
 ## Map widget
 
 Click the widget to open the full report.
 
 <p align="center">
-  <a href="https://fanyang-uoft.github.io/OpenVisitorMap/">
+  <a href="https://fanyang-uoft.github.io/OpenVisitorMap/demo/">
     <img src="docs/demo-widget.png" width="512" alt="Visitor map widget with 1,639 pageviews. Open the live demo.">
   </a>
 </p>
 
 ## Public map
 
-[![World map showing visitor locations and a chart of daily visits](docs/demo-public.png)](https://fanyang-uoft.github.io/OpenVisitorMap/)
+[![World map showing visitor locations and a chart of daily visits](docs/demo-public.png)](https://fanyang-uoft.github.io/OpenVisitorMap/demo/)
 
 ## Admin dashboard
 
 Admin adds country rankings, referrers and recent visits below the same map and chart.
 
-[![Top countries, referrers and five recent visits in the Admin demo](docs/demo-admin.png)](https://fanyang-uoft.github.io/OpenVisitorMap/?view=admin)
+[![Top countries, referrers and five recent visits in the Admin demo](docs/demo-admin.png)](https://fanyang-uoft.github.io/OpenVisitorMap/demo/?view=admin)
 
 ## Deploy your own
 

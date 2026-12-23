@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demo · OpenVisitorMap</title>
+    <meta name="referrer" content="no-referrer" />
+    <script>
+      const next = new URL('./demo/', location.href);
+      const params = new URLSearchParams(location.search);
+      if (params.get('view') === 'admin') next.searchParams.set('view', 'admin');
+      const days = params.get('days');
+      if (['1', '7', '30', '90', 'all'].includes(days)) next.searchParams.set('days', days);
+      location.replace(next.href);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=./demo/" /></noscript>
+  </head>
+  <body>
+    <a href="./demo/">Open the demo</a>
+  </body>
+</html>

@@ -4,8 +4,10 @@ import { resolve } from 'node:path';
 
 // Only static display assets go to Pages. Do not publish app-dist, Worker
 // bindings, the production session module, setup, or the embed widget.
-const out = '.wrangler/ovm/pages/';
+const root = '.wrangler/ovm/pages/';
+const out = root + 'demo/';
 await mkdir(out, { recursive: true });
+await copyFile('demo/redirect.html', root + 'index.html');
 for (const file of [
   'mark.svg',
   'credits.txt',

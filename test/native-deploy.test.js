@@ -82,7 +82,7 @@ test('first request leaves an unrelated nonempty database untouched', async (t) 
   assert.equal(db.prepare('SELECT value FROM existing').get().value, 'keep');
 });
 
-test('the README links the widget to the live demo above the two report previews', () => {
+test('all three README images link to the corresponding live demo views', () => {
   const guide = readFileSync('README.md', 'utf8');
   for (const value of [
     'OpenVisitorMap/fork',
@@ -95,13 +95,16 @@ test('the README links the widget to the live demo above the two report previews
     assert.ok(guide.includes(value));
   const intro = guide.split('## Deploy your own')[0];
   const demo = 'https://fanyang-uoft.github.io/OpenVisitorMap/';
-  const header = intro.split('## Public map')[0];
+  const [header, widgetSection] = intro.split('## Public map')[0].split('## Map widget');
   assert.ok(header.includes('(' + demo + ')'));
-  const widget = header.match(/<a href="([^"]+)">\s*<img src="([^"]+)"[^>]*>\s*<\/a>/);
+  const widget = widgetSection.match(/<a href="([^"]+)">\s*<img src="([^"]+)"[^>]*>\s*<\/a>/);
   assert.deepEqual(widget?.slice(1), [demo, 'docs/demo-widget.png']);
-  const previews = [...intro.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map((m) => m[1]);
-  assert.deepEqual(previews, ['docs/demo-public.png', 'docs/demo-admin.png']);
-  for (const file of [widget[2], ...previews]) {
+  const previews = [...intro.matchAll(/\[!\[[^\]]+\]\(([^)]+)\)\]\(([^)]+)\)/g)].map((m) => m.slice(1));
+  assert.deepEqual(previews, [
+    ['docs/demo-public.png', demo],
+    ['docs/demo-admin.png', demo + '?view=admin'],
+  ]);
+  for (const file of [widget[2], ...previews.map(([path]) => path)]) {
     assert.equal(readFileSync(file).subarray(1, 4).toString(), 'PNG');
   }
 });

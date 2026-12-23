@@ -28,7 +28,8 @@ export async function overview(db, site, period, now = Date.now(), timeZone, cou
       )
       .bind(site.id, counters ? scan : start, end),
   ];
-  if (counters && start) {
+  // The widget keeps its lifetime count even when the pins cover a shorter period.
+  if (start) {
     queries.push(
       db
         .prepare('SELECT COALESCE(SUM(views), 0) AS views FROM daily_views WHERE site_id = ?')
@@ -37,13 +38,15 @@ export async function overview(db, site, period, now = Date.now(), timeZone, cou
   }
   const [events, legacy, all] = await db.batch(queries);
   const stats = summarizeDashboard(now, range, events.results, legacy.results);
+  const lifetime = all?.results[0].views ?? stats.total;
   if (!counters)
     return {
       site: { id: site.id, name: site.name },
       total: stats.total,
+      lifetime,
       locations: publicPins(stats.locations),
     };
-  return publicOverview(site, timeZone, stats, all?.results[0].views ?? stats.total);
+  return publicOverview(site, timeZone, stats, lifetime);
 }
 
 export function publicOverview(site, timeZone, { total, totals, locations, trend }, lifetime) {

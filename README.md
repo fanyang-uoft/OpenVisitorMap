@@ -10,19 +10,19 @@ Click the widget to open the full report.
 
 <p align="center">
   <a href="https://fanyang-uoft.github.io/OpenVisitorMap/">
-    <img src="docs/demo-widget.png" width="512" alt="Open the live demo from the homepage visitor map widget">
+    <img src="docs/demo-widget.png" width="512" alt="Visitor map widget with 1,639 total views. Open the live demo.">
   </a>
 </p>
 
 ## Public map
 
-![World map showing visitor locations and a chart of daily visits](docs/demo-public.png)
+[![World map showing visitor locations and a chart of daily visits](docs/demo-public.png)](https://fanyang-uoft.github.io/OpenVisitorMap/)
 
 ## Admin dashboard
 
 Admin adds country rankings, referrers and recent visits below the same map and chart.
 
-![Top countries, referrers and five recent visits in the Admin demo](docs/demo-admin.png)
+[![Top countries, referrers and five recent visits in the Admin demo](docs/demo-admin.png)](https://fanyang-uoft.github.io/OpenVisitorMap/?view=admin)
 
 ## Deploy your own
 

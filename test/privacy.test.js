@@ -167,6 +167,7 @@ test('public periods match Toronto report boundaries, including old totals and d
     const admin = await dashboard(DB, site.id, now, windows(now, days), { source: null });
     assert.equal(actual.total, admin.total);
     const embed = await overview(DB, site, days, now, undefined, false);
+    assert.equal(embed.lifetime, 9);
     assert.deepEqual([embed.total, embed.locations], [actual.total, actual.locations]);
     assert.deepEqual(actual.locations, publicPins(admin.locations));
     assert.equal(actual.lifetime, 9);

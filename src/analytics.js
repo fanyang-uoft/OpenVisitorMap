@@ -109,8 +109,8 @@ export async function countView(db, site, now, cf, source = '', navigation = 'na
       .prepare(
         `INSERT INTO visit_events
           (site_id, occurred_at, location, network, referrer, navigation, os, browser, device,
-           ip_address, ip_latitude, ip_longitude)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           agent, ip_address, ip_latitude, ip_longitude)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .bind(
         site.id,
@@ -122,6 +122,7 @@ export async function countView(db, site, now, cf, source = '', navigation = 'na
         client.os ?? null,
         client.browser ?? null,
         client.device ?? null,
+        client.agent ?? null,
         ip,
         hasPin ? Number(cf.latitude) : null,
         hasPin ? Number(cf.longitude) : null,
@@ -220,7 +221,7 @@ export function visitQuery(db, siteId, range, filter, owner = false) {
     .prepare(
       `
     SELECT id, occurred_at, location, network, referrer, navigation, os, browser, device
-      ${owner ? ', ip_address, ip_latitude, ip_longitude' : ''}
+      ${owner ? ', agent, ip_address, ip_latitude, ip_longitude' : ''}
     FROM visit_events
     WHERE ${conditions.join(' AND ')}
     ORDER BY occurred_at DESC, id DESC LIMIT ?
@@ -242,6 +243,7 @@ export function visitPage(results, owner = false) {
         os,
         browser,
         device,
+        agent,
         ip_address,
         ip_latitude,
         ip_longitude,
@@ -261,6 +263,7 @@ export function visitPage(results, owner = false) {
           ...(os && { os }),
           ...(browser && { browser }),
           ...(device && { device }),
+          ...(owner && agent && { agent }),
           navigation,
           referrer: validSource(referrer) ? referrer : '',
           at: publicMinute(occurred_at),

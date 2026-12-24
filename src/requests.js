@@ -78,15 +78,16 @@ export async function handle(
       Vary: 'Origin',
       'Cache-Control': 'no-store',
     };
+    const verifiedBot = request.cf?.botManagement?.verifiedBot === true;
     const skipBot =
       !site.countBots &&
-      (request.cf?.botManagement?.verifiedBot ||
+      (verifiedBot ||
         /bot\b|spider|crawler|headlesschrome|preview|slurp|facebookexternalhit/i.test(
           request.headers.get('User-Agent') || '',
         ));
     if (!skipBot && request.headers.get('Sec-GPC') !== '1' && request.headers.get('DNT') !== '1') {
       const source = site.events ? await readSource(request) : null;
-      const client = site.recordPlatform ? platform(request.headers) : {};
+      const client = site.recordPlatform ? platform(request.headers, verifiedBot) : {};
       if (recordIp) client.ip = request.headers.get('CF-Connecting-IP');
       await countView(env.DB, site, now, request.cf, source?.host, source?.navigation, client);
     }

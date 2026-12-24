@@ -166,6 +166,7 @@ function drawFilters() {
 
 function deviceIcon(device) {
   const paths = {
+    Bot: 'M6.5 7.5h11a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-6.5a3 3 0 0 1 3-3Z M12 7.5V3.5 M10 3.5h2 M1.5 12v3.5 M22.5 12v3.5 M9 12.5V15 M15 12.5V15',
     Desktop:
       'M4 3.5h16a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z M12 17v4 M8 21h8',
     Mobile: 'M8.5 2h7a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z M11 19h2',
@@ -183,15 +184,18 @@ function deviceIcon(device) {
   return svg;
 }
 
-function platformLabel({ os, device }) {
-  if (!os && !device) return null;
+function platformLabel({ os, device, agent }) {
+  // Robots often also advertise a browser, OS or phone for compatibility.
+  const kind = agent ? 'Bot' : device;
+  const text = agent || os;
+  if (!text && !kind) return null;
   const label = el('span', 'platform');
-  label.title = [device, os].filter(Boolean).join(' · ');
-  if (device) {
-    label.append(deviceIcon(device));
-    label.append(el('span', 'device', device + (os ? ' · ' : '')));
+  label.title = kind === text ? text : [kind, text].filter(Boolean).join(' · ');
+  if (kind) {
+    label.append(deviceIcon(kind));
+    if (kind !== text) label.append(el('span', 'device', kind + (text ? ' · ' : '')));
   }
-  if (os) label.append(el('span', '', os));
+  if (text) label.append(el('span', '', text));
   return label;
 }
 

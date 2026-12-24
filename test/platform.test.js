@@ -55,10 +55,85 @@ test('platform names stay coarse across browser compatibility tokens and partial
       'Mobile',
     ],
     ['Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/605.1', null, 'macOS', 'Desktop'],
-    ['ExampleBot/3.0', null, null, null],
+    ['Unidentified Client/3.0', null, null, null],
     ['', null, null, null],
   ]) {
     assert.deepEqual(platform(new Headers({ 'User-Agent': ua })), { browser, os, device }, ua);
+  }
+});
+
+test('bot names come from whole product tokens, never arbitrary text or missing device info', () => {
+  for (const [ua, label] of [
+    ['Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)', 'ChatGPT'],
+    ['GPTBot/1.2', 'GPTBot'],
+    ['OAI-SearchBot/1.0', 'OAI-SearchBot'],
+    [desktop + ' (compatible; Claude-Agent/1.0)', 'Claude'],
+    ['Claude-User', 'Claude'],
+    ['ClaudeBot/1.0', 'ClaudeBot'],
+    ['Perplexity-User/1.0', 'Perplexity'],
+    [android + ' Mobile Safari/537.36 (compatible; Googlebot/2.1)', 'Googlebot'],
+    ['SomeBot/1.0 BINGBOT/2.0', 'Bingbot'],
+    ['LinkedInBot/1.0', 'LinkedIn'],
+    ['ExampleBot/3.0', 'Bot'],
+    ['CustomSpider/1.2', 'Bot'],
+    ['Mozilla/5.0 (compatible; crawler)', 'Bot'],
+    ['ChatGPT/1.0', undefined],
+    ['GooglebotFake/1.0', undefined],
+    ['Mozilla/5.0 (+https://example.org/Googlebot/1.0)', undefined],
+    ['Mozilla/5.0 (Linux; Android 12; CUBOT X) Chrome/129.0 Mobile', undefined],
+    ['Unknown client/2.0', undefined],
+    ['', undefined],
+  ]) {
+    assert.equal(platform(new Headers({ 'User-Agent': ua })).agent, label, ua);
+  }
+});
+
+test('owner-only bot labels work across pages and preserve separate views without saving raw UAs', async (t) => {
+  const { DB, db } = database(t);
+  const env = { DB, HOMEPAGE_ORIGIN: 'https://person.example' };
+  const base = 'https://map.example/api/';
+  const send = async (ua, verifiedBot = false) => {
+    const request = new Request(base + 'sites/homepage/view', {
+      method: 'POST',
+      headers: { Origin: env.HOMEPAGE_ORIGIN, 'User-Agent': ua },
+      body: 'ref=chatgpt.com&agent=InjectedBot',
+    });
+    request.cf = { botManagement: { verifiedBot } };
+    assert.equal((await stage.fetch(request, env)).status, 204);
+  };
+  await send('ChatGPT-User/2.77 PrivateToken');
+  await send('ChatGPT-User/2.77 PrivateToken');
+  await send('UnknownIdentifier/2.77', true);
+  await send('SomePrivateBot/2.77');
+  await send(desktop + ' (compatible; Claude-Agent/2.77)', true);
+  await send('');
+  await send(desktop);
+  const expected = [null, null, 'Claude', 'Bot', 'Bot', 'ChatGPT', 'ChatGPT'];
+  const rows = db.prepare('SELECT * FROM visit_events ORDER BY id DESC').all();
+  assert.deepEqual(
+    rows.map((row) => row.agent),
+    expected,
+  );
+  const owner = await identity(t, env);
+  for (const route of ['report', 'visits']) {
+    const url = base + 'owner/sites/homepage/' + route + '?days=all';
+    assert.equal((await stage.fetch(new Request(url), env)).status, 401);
+    const data = await (await stage.fetch(owner.request(url), env)).json();
+    const visits = (data.feed || data).visits;
+    assert.deepEqual(
+      visits.map((v) => v.agent ?? null),
+      expected,
+    );
+    assert.equal(visits[2].os, 'Windows');
+    assert.doesNotMatch(
+      JSON.stringify([rows, data]),
+      /PrivateToken|UnknownIdentifier|SomePrivateBot|InjectedBot|2\.77|Claude-Agent|Mozilla/,
+    );
+  }
+  for (const route of ['overview', 'summary']) {
+    const data = await (await stage.fetch(new Request(base + 'sites/homepage/' + route), env)).json();
+    assert.equal(data.total, 7);
+    assert.doesNotMatch(JSON.stringify(data), /agent|ChatGPT|Bot|Claude|PrivateToken/i);
   }
 });
 
@@ -95,6 +170,7 @@ test('visits and report expose the same family labels without retaining headers,
   assert.equal(report.locations.length, 1);
   assert.equal(report.referrers[0].views, 22);
   const [crawler, mobile, pc] = report.feed.visits;
+  assert.equal(crawler.agent, 'Bot');
   assert.equal('os' in crawler || 'device' in crawler || 'browser' in crawler, false);
   assert.deepEqual([mobile.os, mobile.device, mobile.browser], ['iOS', 'Mobile', 'Safari']);
   assert.deepEqual([pc.os, pc.device, pc.browser], ['Windows', 'Desktop', 'Edge']);

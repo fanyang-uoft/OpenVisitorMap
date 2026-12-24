@@ -47,11 +47,11 @@ const cities = [
 ];
 const sources = [
   'scholar.google.com',
-  'google.com',
+  '',
   'github.com',
   'linkedin.com',
   'openreview.net',
-  '',
+  'google.com',
   'google.com',
   'arxiv.org',
   'researchgate.net',
@@ -64,6 +64,11 @@ const sources = [
   'orcid.org',
 ];
 const devices = ['macOS', 'Windows', 'iOS', 'Linux', 'Android', 'Windows', 'macOS'];
+const sampleAgents = new Map([
+  [1, 'ChatGPT'],
+  [9, 'Bot'],
+  [10, 'Googlebot'],
+]);
 
 // Hourly counts run from midnight to the partial 4 pm hour. Past days start with yesterday.
 const todayByHour = [1, 2, 1, 1, 2, 1, 2, 3, 4, 3, 5, 4, 2, 4, 6, 4, 3];
@@ -99,6 +104,7 @@ function sample() {
     const i = rows.length;
     const index = i < 20 ? i : Math.floor(random() ** 2 * cities.length);
     const [city, country, latitude, longitude, network] = cities[index];
+    const agent = sampleAgents.get(i);
     const os = devices[i % devices.length];
     const address = ['192.0.2.', '198.51.100.', '203.0.113.'][i % 3] + (1 + Math.floor(random() * 250));
     rows.push({
@@ -106,9 +112,10 @@ function sample() {
       id: at,
       city,
       country,
-      network,
-      os,
-      device: ['iOS', 'Android'].includes(os) ? 'Mobile' : 'Desktop',
+      network: agent ? 'Cloud Hosting' : network,
+      agent,
+      os: agent ? null : os,
+      device: agent ? null : ['iOS', 'Android'].includes(os) ? 'Mobile' : 'Desktop',
       location: JSON.stringify(locate({ city, country, latitude, longitude })),
       occurred_at: at,
       last_seen: at,

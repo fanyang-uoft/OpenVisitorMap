@@ -192,7 +192,7 @@ export async function openDashboard() {
       button.disabled = false;
     }
   };
-  const modulePath = ownerPath('visit.js?v=30');
+  const modulePath = ownerPath('visit.js?v=31');
   try {
     await import(modulePath);
   } catch {

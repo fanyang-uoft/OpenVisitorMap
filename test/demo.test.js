@@ -34,6 +34,21 @@ test('demo periods and rankings match the fixed public and admin previews', () =
   );
 });
 
+test('the simulated admin feed includes named bots and a generic bot on page one', () => {
+  for (const days of ['all', '1']) {
+    const { feed } = example('report?days=' + days);
+    const bots = feed.visits.filter((v) => v.agent);
+    assert.deepEqual(
+      bots.map((v) => v.agent),
+      ['ChatGPT', 'Bot', 'Googlebot'],
+    );
+    assert.ok(bots.every((v) => !v.referrer));
+    assert.equal(feed.visits[0].os, 'macOS');
+    assert.equal(feed.visits[2].device, 'Mobile');
+    assert.doesNotMatch(JSON.stringify(example('overview?days=' + days)), /agent|ChatGPT|Bot/);
+  }
+});
+
 test('Today covers midnight through 16:41 Toronto time with consistent hourly filters', () => {
   const today = example('report?days=1');
   assert.equal(instant, Date.parse('2026-12-23T16:41:00-05:00'));

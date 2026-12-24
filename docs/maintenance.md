@@ -6,6 +6,8 @@ The widget records a page view on each eligible load, refresh or history restora
 
 Cloudflare supplies an approximate IP location and network name. A VPN or a mobile network can move the apparent location. D1 stores times, city and country, network, browser and device families, navigation type, and a referring hostname or recognized source tag when available. A tag can travel with a forwarded link. The application omits the full referring URL, query string and raw user agent from visit records.
 
+The owner's Device column shows a recognized bot name or a generic Bot label for other detected bots. The app saves only a fixed label for this classification. It uses self-reported product names and Cloudflare's verified bot flag when available. Labels can be spoofed. Bots that never trigger the widget do not appear.
+
 The public report includes approximate city totals and trends. A small count may reveal an individual visit. Only authenticated owners can request visit details. Opening an individual location in the dashboard loads tiles from OpenStreetMap, which receives tile coordinates and the dashboard viewer's network request. The map never includes the visitor's IP address in the tile URL.
 
 On new installations, full IPs and per-visit coordinates are retained for the latest 10,000 visits. Each new visit beyond that limit clears those fields from the visit leaving the window, including when the incoming visit lacks an IP. This is a count limit. There is no time-based expiry. Other visit fields and totals remain until the owner removes them. Review the practices for your audience before collecting data.
